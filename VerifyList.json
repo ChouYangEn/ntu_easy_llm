@@ -70,6 +70,13 @@
       "run": ["python", "-c", "import subprocess, sys, tempfile, tomllib; e = tomllib.load(open('pyproject.toml', 'rb'))['project']['optional-dependencies']; d = tempfile.mkdtemp(); [subprocess.run([sys.executable, '-m', 'pip', 'download', '--no-deps', '-q', r.split(' @ ', 1)[1], '-d', d], check=True) for x in ('claude-login', 'copilot', 'chatgpt', 'llop') for r in e[x]]"],
       "cwd": ".", "env": {}, "expect": "exit 0", "needs": ["network"], "since": "2026-11-23",
       "status": "pass", "last_run": "2026-11-23", "last_result": "exit 0 (4 wheels downloaded)"
+    },
+    {
+      "id": "docs-getting-started-fake-example",
+      "what": "The offline first example in docs/GETTING_STARTED.md section 6 (local/fake profile via load_profiles, adapter, chat, probe) still works",
+      "run": ["python", "-c", "from ntu_easy_llm import load_profiles; ps = load_profiles({'version': 1, 'default': 'demo', 'profiles': {'demo': {'source': 'local/fake', 'model': 'demo-model', 'options': {'default': 'ok'}}}}); assert ps.names() == ['demo']; r = ps.adapter('demo').chat([{'role': 'user', 'content': 'hi'}]); assert r.text == 'ok' and r.finish == 'stop'; assert ps.adapter('demo').probe().ok"],
+      "cwd": ".", "env": {}, "expect": "exit 0", "needs": [], "since": "2026-12-02",
+      "status": "pass", "last_run": "2026-12-02", "last_result": "exit 0"
     }
   ]
 }

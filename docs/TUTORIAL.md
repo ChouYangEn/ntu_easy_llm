@@ -4,6 +4,11 @@
 完整的說明在 [README](../README.md)；設計細節在 [docs/design/20261123-v06-architecture.md](design/20261123-v06-architecture.md)。
 這份教學以 **0.6.0a3**（預發布版）為準。
 
+> GitHub：<https://github.com/ChouYangEn0401/ntu_easy_llm> · 下載（Releases）：<https://github.com/ChouYangEn0401/ntu_easy_llm/releases>
+>
+> 手上只有下載好的 `.whl` 檔、想先用不需要金鑰的範例確認裝好了，或要看設定檔欄位、常見錯誤、升級與移除：先看
+> [從 .whl 開始（GETTING_STARTED.md）](GETTING_STARTED.md)，再回來照這份設定各種來源。
+
 ---
 
 ## 這是什麼
@@ -160,6 +165,7 @@
 4. **不是這樣怎麼辦**：
    - 一定要有**前後的雙引號**，不然 PowerShell 會看不懂 `[` `]` 和 `@`。
    - 只用本地或 API 金鑰時，寫成 `python -m pip install https://github.com/ChouYangEn0401/ntu_easy_llm/releases/download/ntu_easy_llm-0.6.0a3/ntu_easy_llm-0.6.0a3-py3-none-any.whl`（不用引號）。
+   - 已經從 [Releases](https://github.com/ChouYangEn0401/ntu_easy_llm/releases) 下載好 `.whl` 檔：把檔案放進這個資料夾，改打 `python -m pip install ".\ntu_easy_llm-0.6.0a3-py3-none-any.whl[llop,subscriptions]"`（`[...]` 照上表改）。詳見 [GETTING_STARTED 第 4 節](GETTING_STARTED.md#4-安裝)。
    - `ntu_easy_llm` 這個字「無法辨識」：提示字前面沒有 `(.venv)`，回到步驟 3 啟用虛擬環境。也可以改打 `python -m ntu_easy_llm.cli -V`，之後的指令都可以把 `ntu_easy_llm` 換成 `python -m ntu_easy_llm.cli`。
 
 ### 步驟 5：看有哪些來源可以用
@@ -531,3 +537,5 @@ print(llm.chat([{"role": "user", "content": "你好"}]).text)
 - 讀 README 的「備援路由（waterfall）」：在程式裡處理 `ask` 模式（`FallbackRequired`、`resume`）。
 - 讀架構文件第 5 節：各家來源的差異與限制。
 - 要分享自己電腦上的模型給朋友：看 LocalLLMOutsiderProvider（LLOP）的教學。
+- 遇到錯誤、要升級或移除：看 [GETTING_STARTED 第 10、11 節](GETTING_STARTED.md#10-常見錯誤與排解)。
+- 原始碼、所有版本與問題回報：<https://github.com/ChouYangEn0401/ntu_easy_llm>（[Releases](https://github.com/ChouYangEn0401/ntu_easy_llm/releases)、[Issues](https://github.com/ChouYangEn0401/ntu_easy_llm/issues)）。

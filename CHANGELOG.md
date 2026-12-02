@@ -5,7 +5,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+GitHub：<https://github.com/ChouYangEn0401/ntu_easy_llm> · 下載（Releases）：<https://github.com/ChouYangEn0401/ntu_easy_llm/releases>
+
 ## [Unreleased]
+
+### Docs
+- 新增 `docs/GETTING_STARTED.md`（從 .whl 開始）：給只拿到 `.whl` 檔的人，從下載、建虛擬環境、安裝與 extras、
+  不用金鑰也不連網的第一個範例（`local/fake`）、設定檔欄位與 `.env`、常見錯誤，到升級與移除。
+- README 開頭加「教學從這裡開始」與 GitHub／Releases 連結；版本標示改成 0.6.0a3；安裝段補上下載位置與 extras 寫法；
+  說明舊版 `ask_*` 讀 `.env` 檔、0.6 設定檔讀環境變數的差別。TUTORIAL 加上 GitHub 連結與「已下載 .whl 檔」的安裝寫法。
 
 ## [0.6.0a3] - 2026-11-23
 
