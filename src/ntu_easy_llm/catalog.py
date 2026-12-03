@@ -126,7 +126,8 @@ _T: dict[str, dict[str, str]] = {
         "f.base_url": "伺服器網址", "f.model": "模型", "f.secret": "API 金鑰",
         "f.secret.help": "金鑰由你的程式存進保管箱或環境變數；設定檔裡只寫引用（api_key_env 或 secret）。",
         "f.llop_profile": "LLOP 設定檔",
-        "f.llop_profile.help": "先在這台的終端機用 LLOP 的 SDK 註冊；這裡只選註冊好的設定檔名稱。",
+        "f.llop_profile.help": "先在這台的終端機用 LLOP 的 SDK 建好設定檔（服務提供者給的連結＋key："
+                               "llmop client add-plain，或加密的 prepare → add）；這裡只選設定檔名稱。",
         "d.max_tokens": "回覆長度上限（token）", "d.temperature": "溫度", "d.timeout": "逾時（秒）",
         "d.context_size": "Context 大小（token）", "d.tools": "工具呼叫", "d.effort": "思考強度",
         "d.transport": "傳輸方式", "d.transport.help": "auto＝有簽章金鑰與釘選就加密，否則明文",
@@ -154,7 +155,9 @@ _T: dict[str, dict[str, str]] = {
         "f.secret.help": "Your program stores the key in a vault or environment variable; "
                          "the config holds only a reference (api_key_env or secret).",
         "f.llop_profile": "LLOP profile",
-        "f.llop_profile.help": "Enroll with the LLOP SDK in a terminal on this machine first, then pick the profile.",
+        "f.llop_profile.help": "Set up a profile with the LLOP SDK in a terminal on this machine first (the link + key "
+                               "from the provider: llmop client add-plain, or prepare → add for encryption), "
+                               "then pick it here.",
         "d.max_tokens": "Max reply tokens", "d.temperature": "Temperature", "d.timeout": "Timeout (s)",
         "d.context_size": "Context size (tokens)", "d.tools": "Tool calling", "d.effort": "Effort",
         "d.transport": "Transport", "d.transport.help": "auto = encrypted when a signing key and pin exist, else plain",
@@ -298,7 +301,7 @@ def leaves(*, locale: str = "zh-TW") -> list[SourceNode]:
 
 
 def list_llop_profiles() -> list[str]:
-    """Names of the LLOP SDK profiles enrolled on this machine; ``[]`` without the ``llop`` extra.
+    """Names of the LLOP SDK profiles set up on this machine; ``[]`` without the ``llop`` extra.
 
     Imports the LLOP SDK only when it is installed.
     """
