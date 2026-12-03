@@ -9,7 +9,25 @@ GitHub：<https://github.com/ChouYangEn0401/ntu_easy_llm> · 下載（Releases�
 
 ## [Unreleased]
 
+### Changed
+- **`[llop]` extra now pins LLOP 0.4.0a1** (the GitHub release wheel by direct URL, as before). LLOP v0.4
+  has no user accounts: the service provider creates API keys on its admin page and hands over "API link +
+  key". Set up the LLOP profile with `llmop client add-plain`, or `llmop client prepare` → (provider creates
+  the key with your public key) → `llmop client add` for encryption. `llmop client enroll` is gone, and keys
+  made under old accounts do not carry over — ask the provider for a new one. Nothing changes in the
+  ntu_easy_llm profile (`"llop_profile": "<name>"`).
+
+### Fixed
+- `remote/api_key/llop`: LLOP v0.4 error codes are classified by code — 429 `tokens_limit_exceeded` /
+  `rate_limit_exceeded` → `rate_limited` (with `retry_after`; a short wait is retried on the same source,
+  a long one moves to the next source in a waterfall), 403 `key_disabled` → `auth_invalid` (the message says
+  to ask the provider to re-enable the key). Before, a disabled key came out as `bad_request` and never
+  triggered a fallback. No new `ErrorKind`.
+
 ### Docs
+- README, TUTORIAL, the catalog's LLOP profile help and the test lists describe the v0.4 flow
+  (`prepare` / `add` / `add-plain`) instead of account enrollment, plus the two new errors in the
+  TUTORIAL's error table.
 - 新增 `docs/GETTING_STARTED.md`（從 .whl 開始）：給只拿到 `.whl` 檔的人，從下載、建虛擬環境、安裝與 extras、
   不用金鑰也不連網的第一個範例（`local/fake`）、設定檔欄位與 `.env`、常見錯誤，到升級與移除。
 - README 開頭加「教學從這裡開始」與 GitHub／Releases 連結；版本標示改成 0.6.0a3；安裝段補上下載位置與 extras 寫法；

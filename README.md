@@ -754,7 +754,9 @@ except FallbackRequired as e:
 ```
 
 **LLOP**（`remote/api_key/llop`，本地模型發布服務）：要裝 `ntu_easy_llm[llop]`。LLOP 還沒上 PyPI，目前從 LLOP 的 GitHub release wheel 安裝（`pip install "<wheel 檔>[sdk]"`），或從原始碼 `pip install -e "<LLOP 的資料夾>[sdk]"`；沒裝這個 extra 的人完全不受影響（`import ntu_easy_llm` 不會載入 `llmop`）。
-設定只寫 `"llop_profile": "<SDK 設定檔名>"`；API key、簽章私鑰、釘選都在 LLOP SDK 自己的設定檔裡（先在終端機跑 `llmop client enroll …`）。API 連結換了會丟 `kind == "link_changed"`，向服務提供者拿新連結後 `llmop client set-link`。
+設定只寫 `"llop_profile": "<SDK 設定檔名>"`；API key、簽章私鑰、釘選都在 LLOP SDK 自己的設定檔裡。
+LLOP v0.4 起沒有使用者帳號：API key 由服務提供者在 LLOP 管理頁建立，再把「API 連結＋key」交給你。加密：先 `llmop client prepare --profile <名稱>`，把印出的公鑰交給服務提供者建 key，拿到連結與 key 後 `llmop client add --profile <名稱> --api-link <連結> --fingerprint <worker 指紋>`；明文：`llmop client add-plain --profile <名稱> --api-link <連結>`（key 都在終端機提示輸入）。舊的 `llmop client enroll`（帳號密碼）已移除；舊帳號底下的 key 不會延續，要請服務提供者重新建。
+錯誤：API 連結換了 → `kind == "link_changed"`，向服務提供者拿新連結後 `llmop client set-link`；超過這把 key 的上限（429 `tokens_limit_exceeded`／`rate_limit_exceeded`）→ `rate_limited`，`retry_after` 是幾秒後解除；key 被服務提供者暫停（403 `key_disabled`）→ `auth_invalid`，請他重新啟用。
 
 **訂閱來源**（`remote/subscription/claude`、`github_copilot`、`chatgpt`）：用這台電腦已登入的官方 CLI，另外安裝對應的登入套件。**只給本人使用**（用的是你個人的訂閱；見下方「訂閱登入來源的使用聲明」）。**只能聊天、沒有工具（MCP）**：帶 `tools` 呼叫會丟 `tools_unsupported`，不會默默忽略。
 

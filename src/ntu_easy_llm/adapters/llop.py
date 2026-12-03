@@ -9,10 +9,13 @@ Profile::
     {"source": "remote/api_key/llop", "llop_profile": "default", "model": "any",
      "options": {"transport": "auto", "max_tokens": 1024, "timeout": 600}}
 
-- ``llop_profile`` is the name of a profile enrolled with the LLOP SDK on this
-  machine (``llmop client enroll …`` / ``add-plain``). The API key, signing key
-  and pinned server keys all live in the SDK's own profile files — never in
-  the ntu_easy_llm config.
+- ``llop_profile`` is the name of a profile set up with the LLOP SDK on this
+  machine. LLOP (v0.4+) has no user accounts: the service provider creates the
+  API key on its admin page and hands over "API link + key". Encrypted:
+  ``llmop client prepare`` (prints a public key for the provider) then
+  ``llmop client add``; plain: ``llmop client add-plain``. The API key, signing
+  key and pinned server keys all live in the SDK's own profile files — never
+  in the ntu_easy_llm config.
 - ``model``: ``""`` / ``"any"`` lets the server pick (LLOP serves one model per
   worker).
 - ``transport``: ``auto`` (the SDK profile decides), ``e2e`` or ``plain``.
@@ -22,6 +25,10 @@ Errors: ``SdkError.kind_hint`` → :class:`~ntu_easy_llm.errors.ErrorKind`.
 ``link_changed`` is raised as ``LINK_CHANGED`` straight away (no retry, no
 link discovery): the user gets a new link from the provider and runs
 ``llmop client set-link``. ``trust`` stays ``TRUST`` — never a fallback trigger.
+A few LLOP server codes decide the kind on their own (``_CODE_KIND``):
+``tokens_limit_exceeded`` / ``rate_limit_exceeded`` (429, per-key limits with
+``Retry-After``) are ``RATE_LIMITED``; ``key_disabled`` (403, the provider
+paused the key) is ``AUTH_INVALID``.
 """
 from __future__ import annotations
 
@@ -56,6 +63,14 @@ _HINT_KIND: dict[str, ErrorKind] = {
     "unknown": ErrorKind.UNKNOWN,
 }
 _OVERLOADED_CODES = frozenset({"queue_full", "gateway_busy"})
+#: LLOP server codes that decide the kind whatever the hint says (the v0.4 SDK
+#: has no entry for them and falls back to the HTTP status: 403 → bad_request).
+_CODE_KIND: dict[str, ErrorKind] = {
+    "tokens_limit_exceeded": ErrorKind.RATE_LIMITED,   # 429: input/output tokens per window; Retry-After
+    "rate_limit_exceeded": ErrorKind.RATE_LIMITED,     # 429: requests per minute / window; Retry-After
+    "key_disabled": ErrorKind.AUTH_INVALID,            # 403: the provider paused this key
+}
+_KEY_DISABLED_HINT = "the service provider has paused this API key; ask them to re-enable it"
 
 
 def kind_from_hint(hint: str, *, code: str = "", status: int | None = None, message: str = "",
@@ -66,6 +81,8 @@ def kind_from_hint(hint: str, *, code: str = "", status: int | None = None, mess
     with the generic HTTP rules (context too long, model not found, tools
     rejected, overloaded…); the specific ones are taken as they are.
     """
+    if str(code) in _CODE_KIND:
+        return _CODE_KIND[str(code)]
     kind = _HINT_KIND.get(str(hint or "unknown"), ErrorKind.UNKNOWN)
     if str(code) in _OVERLOADED_CODES:
         return ErrorKind.OVERLOADED
@@ -165,6 +182,8 @@ class LlopAdapter:
         text = f"{code}: {message}" if message else code
         if kind is ErrorKind.LINK_CHANGED:
             text = f"{text} — llmop client set-link --profile {self.llop_profile} <new link>"
+        elif code == "key_disabled":
+            text = f"{text} — {_KEY_DISABLED_HINT}"
         if kind in (ErrorKind.CONNECTION, ErrorKind.TIMEOUT):
             return LLMConnectionError(f"llop: {text}", kind=kind, retry_after=retry_after,
                                       profile_id=self.profile.id)

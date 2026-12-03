@@ -315,9 +315,9 @@
    | `friend` | LLOP | `llop_profile` 填**你在 LLOP 那邊建的設定檔名稱**（見下面說明）；`any`＝讓對方伺服器決定模型 |
    | `claude_sub` | Claude 訂閱 | `haiku` 可以換 `sonnet`、`opus`。GitHub Copilot 把 `source` 換成 `remote/subscription/github_copilot`、ChatGPT 換成 `remote/subscription/chatgpt`，並把 `"model": "haiku"` 那行刪掉（用那個工具的預設模型） |
 
-   **`llop_profile` 填什麼**：照 LLOP 的教學，B 段會在你電腦上建一個 LLOP 自己的設定檔：
-   - 用 API 連結＋key 建的**明文**設定檔（`llmop client add-plain`），教學裡叫 `tiny`；
-   - 用帳號建的**加密**設定檔（`llmop client enroll`），教學裡叫 `home`。
+   **`llop_profile` 填什麼**：LLOP（v0.4 起）沒有使用者帳號，服務提供者在他的管理頁建好 API key，再把「API 連結＋key」交給你。照 LLOP 的教學，你會在電腦上建一個 LLOP 自己的設定檔：
+   - **明文**設定檔（`llmop client add-plain`），教學裡叫 `tiny`；
+   - **加密**設定檔：先 `llmop client prepare` 產生公鑰交給服務提供者，他建好 key 後你再 `llmop client add`，教學裡叫 `home`。
 
    範本裡寫的是 `tiny`；你用加密的話改成 `home`。這是 LLOP 設定檔的名字，跟 `profiles.json` 裡的 profile 名字（`friend`）是兩回事。
 
@@ -379,12 +379,13 @@
 3. **會看到什麼**：每行一個 LLOP 設定檔，第一欄是名字，第二欄是明文（`plain`）或加密（`e2e`），例如：
 
    ```
-   tiny	plain	ready	https://example.trycloudflare.com/…	釘選 0
+   tiny	plain	ready	https://api.example.test/…	釘選 0
    ```
 
    第一欄的名字要跟 `profiles.json` 裡 `friend` 的 `"llop_profile"` 一樣。
 4. **不是這樣怎麼辦**：
-   - `還沒有任何設定檔。用 llmop client enroll 或 llmop client add-plain 建立。`：照 LLOP 教學的「B：別人給了我連結和 key」做完再回來。
+   - 一個設定檔都沒有：照 LLOP 教學「別人給了我連結和 key」那段（`llmop client add-plain`，或加密的 `prepare` → `add`）做完再回來。
+   - 以前用帳號（`llmop client enroll`）建的設定檔：LLOP v0.4 沒有帳號了，舊帳號的 key 不會延續；請服務提供者重新建 key，再照上面重建設定檔。
    - `llmop` 這個字「無法辨識」：步驟 4 沒有加 `llop`，或虛擬環境沒啟用。
 
 ### 步驟 10：（訂閱）確認官方工具找得到
@@ -427,6 +428,8 @@
    | `failed [bad_request] …: llop: profile_not_found: 找不到設定檔「tiny」。…`（probe 時） | `llop_profile` 跟 LLOP 設定檔名稱對不上 | 做步驟 9 |
    | `error [link_changed]: …` | LLOP 的 API 連結換了 | 向提供者拿新連結，`llmop client set-link --profile tiny <新連結>`（`tiny` 換成你的 LLOP 設定檔名稱） |
    | `error [quota_exhausted]: …` | 額度用完 | 等額度回來，或設定備援（步驟 12） |
+   | `error [rate_limited]: …: tokens_limit_exceeded …` 或 `rate_limit_exceeded` | 超過 LLOP 這把 key 的上限（token 數或次數） | 等一下再試（錯誤帶的 `retry_after` 是幾秒後解除），或設定備援 |
+   | `error [auth_invalid]: …: key_disabled …` | LLOP 服務提供者把這把 key 暫停了 | 請服務提供者重新啟用 |
 
    結束碼：0＝成功、1＝供應商或網路失敗、2＝設定有問題。
 
@@ -509,7 +512,7 @@
 放環境變數（步驟 8），設定檔只寫 `"api_key_env": "變數名"`。寫程式的人也可以用 `"secret": "<scheme>:<名稱>"` 接自己的保管箱，見 README。
 
 **LLOP 的 key 放哪？**
-放在 LLOP 自己的設定檔（`llmop client add-plain`／`enroll` 建的），ntu_easy_llm 的設定檔只寫 `"llop_profile": "名字"`。
+放在 LLOP 自己的設定檔（`llmop client add-plain`，或加密的 `prepare` → `add` 建的），ntu_easy_llm 的設定檔只寫 `"llop_profile": "名字"`。
 
 **我想在 Python 程式裡用，不是用指令？**
 
