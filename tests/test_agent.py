@@ -1,4 +1,4 @@
-"""Offline tests for the agent API (ntu_easy_llm.agent). No network: a fake
+﻿"""Offline tests for the agent API (ntu_easy_llm.agent). No network: a fake
 requests-style session records what would have been sent."""
 from __future__ import annotations
 
@@ -55,7 +55,7 @@ HISTORY = [
 # --------------------------------------------------------------------------- #
 
 def test_version_bumped_and_agent_reachable_lazily():
-    assert L.__version__ == "0.6.0a3"
+    assert L.__version__ == "0.6.0a4"
     assert L.agent is agent
     # the old public surface is untouched
     for name in ("ask", "ask_chatgpt", "ask_gemini", "ask_anthropic", "LLMSession", "KeyMaterial"):
