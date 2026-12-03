@@ -1,4 +1,4 @@
-# ntu_easy_llm
+﻿# ntu_easy_llm
 
 > **教學從這裡開始**
 >
@@ -7,7 +7,7 @@
 >
 > GitHub：<https://github.com/ChouYangEn0401/ntu_easy_llm> · 下載 `.whl`（Releases）：<https://github.com/ChouYangEn0401/ntu_easy_llm/releases>
 
-> 目前版本 **0.6.0a3**（預發布）· Python 3.11+
+> 目前版本 **0.6.0a4**（預發布）· Python 3.11+
 
 針對 **ChatGPT**、**Gemini**、**Anthropic Claude** 三大 LLM 服務的輕量 Python 封裝套件。
 

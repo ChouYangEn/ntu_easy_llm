@@ -1,4 +1,4 @@
-# Changelog
+﻿# Changelog
 
 All notable changes to this project are documented in this file.
 
@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 GitHub：<https://github.com/ChouYangEn0401/ntu_easy_llm> · 下載（Releases）：<https://github.com/ChouYangEn0401/ntu_easy_llm/releases>
 
 ## [Unreleased]
+
+## [0.6.0a4] - 2026-12-04
 
 ### Changed
 - **`[llop]` extra now pins LLOP 0.4.0a1** (the GitHub release wheel by direct URL, as before). LLOP v0.4
