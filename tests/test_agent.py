@@ -1,4 +1,4 @@
-﻿"""Offline tests for the agent API (ntu_easy_llm.agent). No network: a fake
+"""Offline tests for the agent API (ntu_easy_llm.agent). No network: a fake
 requests-style session records what would have been sent."""
 from __future__ import annotations
 

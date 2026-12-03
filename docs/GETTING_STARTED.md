@@ -1,4 +1,4 @@
-﻿# 從 .whl 開始：安裝、設定、第一次使用
+# 從 .whl 開始：安裝、設定、第一次使用
 
 > **GitHub**：<https://github.com/ChouYangEn0401/ntu_easy_llm>
 > **下載（Releases）**：<https://github.com/ChouYangEn0401/ntu_easy_llm/releases>

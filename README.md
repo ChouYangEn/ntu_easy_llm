@@ -1,4 +1,4 @@
-﻿# ntu_easy_llm
+# ntu_easy_llm
 
 > **教學從這裡開始**
 >
