@@ -223,3 +223,94 @@ def test_bad_sdk_profile_is_an_llm_error(fake_sdk, monkeypatch):
     with pytest.raises(LLMError) as ei:
         a.chat([{"role": "user", "content": "hi"}])
     assert ei.value.kind is ErrorKind.BAD_REQUEST
+
+
+# -- LLOP v0.4 server codes ----------------------------------------------------
+# The hints below are what the v0.4 SDK gives for these codes (it has no entry for them and falls back to the
+# HTTP status: 429 -> rate, 403 -> bad_request); the adapter decides them by code.
+
+@pytest.mark.parametrize("code,status,hint,kind", [
+    ("tokens_limit_exceeded", 429, "rate", ErrorKind.RATE_LIMITED),
+    ("rate_limit_exceeded", 429, "rate", ErrorKind.RATE_LIMITED),
+    ("tokens_limit_exceeded", 429, "unknown", ErrorKind.RATE_LIMITED),
+    ("key_disabled", 403, "bad_request", ErrorKind.AUTH_INVALID),
+    ("key_disabled", 403, "auth", ErrorKind.AUTH_INVALID),
+])
+def test_v04_codes(fake_sdk, code, status, hint, kind):
+    ra = 42.0 if status == 429 else None
+    FAKE_SCRIPT["home"] = [SdkError(code, "limit", status=status, retry_after=ra, kind_hint=hint)]
+    a = get_adapter(llop_profile())
+    with pytest.raises(LLMError) as ei:
+        a.chat([{"role": "user", "content": "hi"}])
+    assert ei.value.kind is kind and ei.value.retry_after == ra and ei.value.profile_id == "relay"
+    assert ("re-enable" in str(ei.value)) == (code == "key_disabled")
+
+
+def test_v04_token_limit_with_long_retry_after_falls_back_without_waiting(fake_sdk):
+    FAKE_SCRIPT["home"] = [SdkError("tokens_limit_exceeded", "window full", status=429, retry_after=3600,
+                                    kind_hint="rate")]
+    slept: list[float] = []
+    r = Router([get_adapter(llop_profile()), FakeAdapter(["backup"], profile=Profile("b", "local/fake"))],
+               waterfall={"mode": "auto"}, sleep=slept.append)
+    res = r.chat([{"role": "user", "content": "hi"}])
+    assert res.profile_id == "b" and res.switched and slept == []
+    assert len(FakeClient.instances[0].calls) == 1
+
+
+def test_v04_short_rate_limit_is_retried_on_same_member(fake_sdk):
+    FAKE_SCRIPT["home"] = [SdkError("rate_limit_exceeded", "rpm", status=429, retry_after=2, kind_hint="rate"),
+                           completion("after wait")]
+    slept: list[float] = []
+    r = Router([get_adapter(llop_profile()), FakeAdapter(["backup"], profile=Profile("b", "local/fake"))],
+               waterfall={"mode": "auto"}, sleep=slept.append)
+    res = r.chat([{"role": "user", "content": "hi"}])
+    assert res.profile_id == "relay" and res.text == "after wait" and slept == [2]
+
+
+def test_v04_key_disabled_falls_back(fake_sdk):
+    FAKE_SCRIPT["home"] = [SdkError("key_disabled", "This API key is disabled.", status=403, kind_hint="bad_request")]
+    r = Router([get_adapter(llop_profile()), FakeAdapter(["backup"], profile=Profile("b", "local/fake"))],
+               waterfall={"mode": "auto"})
+    res = r.chat([{"role": "user", "content": "hi"}])
+    assert res.profile_id == "b" and res.switched
+
+
+def _real_sdk_errors():
+    """The installed LLOP SDK's ``errors`` module, loaded from its file (does not import ``llmop.sdk``)."""
+    spec = importlib.util.find_spec("llmop")
+    if spec is None or not spec.submodule_search_locations:
+        pytest.skip("LLOP SDK not installed")
+    import pathlib
+    path = pathlib.Path(list(spec.submodule_search_locations)[0]) / "sdk" / "errors.py"
+    if not path.is_file():
+        pytest.skip("LLOP SDK has no sdk/errors.py")
+    mspec = importlib.util.spec_from_file_location("_llop_sdk_errors_contract", path)
+    mod = importlib.util.module_from_spec(mspec)
+    mspec.loader.exec_module(mod)
+    return mod
+
+
+@pytest.mark.parametrize("code,status,kind", [
+    ("tokens_limit_exceeded", 429, ErrorKind.RATE_LIMITED),
+    ("rate_limit_exceeded", 429, ErrorKind.RATE_LIMITED),
+    ("key_disabled", 403, ErrorKind.AUTH_INVALID),
+    ("insufficient_quota", 429, ErrorKind.QUOTA_EXHAUSTED),
+    ("invalid_api_key", 401, ErrorKind.AUTH_INVALID),
+    ("link_changed", 404, ErrorKind.LINK_CHANGED),
+])
+def test_contract_with_installed_sdk_errors(code, status, kind):
+    """Whatever kind_hint the installed SDK computes for a server code, the adapter ends at the same kind."""
+    from ntu_easy_llm.adapters.llop import kind_from_hint
+    err = _real_sdk_errors().SdkError(code, "x", status=status, retry_after=5)
+    assert kind_from_hint(err.kind_hint, code=err.code, status=err.status, message=err.message) is kind
+
+
+def test_library_never_calls_removed_sdk_functions():
+    """LLOP v0.4 removed accounts: enroll / revoke / rotate_signing_key only raise. Nothing here may call them."""
+    import pathlib
+    import re
+    root = pathlib.Path(__file__).resolve().parents[1] / "src" / "ntu_easy_llm"
+    bad = re.compile(r"\b(enroll|revoke|rotate_signing_key)\s*\(")
+    hits = [f"{p.name}:{i}" for p in root.rglob("*.py")
+            for i, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1) if bad.search(line)]
+    assert hits == []
