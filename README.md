@@ -2,10 +2,10 @@
 
 > **教學從這裡開始**
 >
-> 1. 手上只有 `.whl` 檔、第一次用：[從 .whl 開始：安裝、設定、第一次使用（docs/GETTING_STARTED.md）](https://github.com/ChouYangEn0401/ntu_easy_llm/blob/master/docs/GETTING_STARTED.md)——安裝、不用金鑰就能跑的第一個範例、設定檔與 `.env`、常見錯誤、升級與移除。
-> 2. 接著設定各種來源（LM Studio、Ollama、API 金鑰、LLOP、訂閱登入、備援）：[新手設定教學（docs/TUTORIAL.md）](https://github.com/ChouYangEn0401/ntu_easy_llm/blob/master/docs/TUTORIAL.md)。
+> 1. 手上只有 `.whl` 檔、第一次用：[從 .whl 開始：安裝、設定、第一次使用（docs/GETTING_STARTED.md）](https://github.com/ChouYangEn/ntu_easy_llm/blob/master/docs/GETTING_STARTED.md)——安裝、不用金鑰就能跑的第一個範例、設定檔與 `.env`、常見錯誤、升級與移除。
+> 2. 接著設定各種來源（LM Studio、Ollama、API 金鑰、LLOP、訂閱登入、備援）：[新手設定教學（docs/TUTORIAL.md）](https://github.com/ChouYangEn/ntu_easy_llm/blob/master/docs/TUTORIAL.md)。
 >
-> GitHub：<https://github.com/ChouYangEn0401/ntu_easy_llm> · 下載 `.whl`（Releases）：<https://github.com/ChouYangEn0401/ntu_easy_llm/releases>
+> GitHub：<https://github.com/ChouYangEn/ntu_easy_llm> · 下載 `.whl`（Releases）：<https://github.com/ChouYangEn/ntu_easy_llm/releases>
 
 > 目前版本 **0.6.0a5**（預發布）· Python 3.11+
 
@@ -139,7 +139,7 @@ Python 3.11+
 
 ### 方式一 — 安裝 whl（一般使用者）
 
-到 [Releases](https://github.com/ChouYangEn0401/ntu_easy_llm/releases) 下載 `ntu_easy_llm-<version>-py3-none-any.whl`（不要改檔名），建議先建虛擬環境（venv）再裝：
+到 [Releases](https://github.com/ChouYangEn/ntu_easy_llm/releases) 下載 `ntu_easy_llm-<version>-py3-none-any.whl`（不要改檔名），建議先建虛擬環境（venv）再裝：
 
 ```bash
 python -m pip install ntu_easy_llm-<version>-py3-none-any.whl
@@ -150,12 +150,12 @@ python -m pip install ntu_easy_llm-<version>-py3-none-any.whl
 選裝（extras，在檔名或套件名後面加 `[...]`，整串加雙引號，例如 `python -m pip install "ntu_easy_llm-<version>-py3-none-any.whl[yaml]"`）：`yaml`（YAML 設定檔）、`llop`（LLOP 來源）、
 `claude-login`／`copilot`／`chatgpt`／`subscriptions`（訂閱登入來源，只能聊天、沒有工具；見「備援路由、LLOP 與訂閱來源」）。
 
-從建虛擬環境、安裝、確認、不用金鑰的第一個範例，到常見錯誤與升級／移除，逐步寫在 [docs/GETTING_STARTED.md](https://github.com/ChouYangEn0401/ntu_easy_llm/blob/master/docs/GETTING_STARTED.md)。
+從建虛擬環境、安裝、確認、不用金鑰的第一個範例，到常見錯誤與升級／移除，逐步寫在 [docs/GETTING_STARTED.md](https://github.com/ChouYangEn/ntu_easy_llm/blob/master/docs/GETTING_STARTED.md)。
 
 ### 方式二 — 可編輯安裝（開發貢獻者）
 
 ```bash
-git clone https://github.com/ChouYangEn0401/ntu_easy_llm.git
+git clone https://github.com/ChouYangEn/ntu_easy_llm.git
 cd ntu_easy_llm
 pip install -e .
 ```
@@ -183,7 +183,7 @@ anthropic=sk-ant-...
 - 不想存明文金鑰時，可改存 AES / RSA 加密過的金鑰，詳見 [範例 9](#範例-9--加密金鑰keymaterial)。
 - 這裡的 `.env`（固定名字 `chatgpt`／`gemini`／`anthropic`）是給 `ask_*`、`ask_many`、`LLMSession` 這組函式用的，它們直接讀 `.env` **檔案**。
   0.6 的設定檔（`load_profiles`、`ntu_easy_llm` 命令列）讀的是**環境變數**（名字寫在 `api_key_env`），不會自己讀 `.env`；
-  兩者的差別與 `load_dotenv()` 的用法見 [GETTING_STARTED 第 9 節](https://github.com/ChouYangEn0401/ntu_easy_llm/blob/master/docs/GETTING_STARTED.md#9-env-放什麼)。
+  兩者的差別與 `load_dotenv()` 的用法見 [GETTING_STARTED 第 9 節](https://github.com/ChouYangEn/ntu_easy_llm/blob/master/docs/GETTING_STARTED.md#9-env-放什麼)。
 
 ---
 

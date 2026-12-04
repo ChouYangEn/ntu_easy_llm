@@ -74,6 +74,6 @@ Gemini 原生 function calling（走相容端點就夠）。
 - 本機 tag：任務要求的 `v0.5.0`，另外照這個 repo 既有慣例也打 `ntu_easy_llm-0.5.0`（release 網址用的是這個名字）。
 - wheel：`dist\ntu_easy_llm-0.5.0-py3-none-any.whl`（`.venv` 裡 `python -m build`；`dist/` 在 `.gitignore`）。
 - 發佈時（擁有者做）：`git push origin master --tags`，再
-  `gh release create ntu_easy_llm-0.5.0 dist\ntu_easy_llm-0.5.0-py3-none-any.whl dist\ntu_easy_llm-0.5.0.tar.gz --prerelease -R ChouYangEn0401/ntu_easy_llm`。
+  `gh release create ntu_easy_llm-0.5.0 dist\ntu_easy_llm-0.5.0-py3-none-any.whl dist\ntu_easy_llm-0.5.0.tar.gz --prerelease -R ChouYangEn/ntu_easy_llm`。
   之後的下載網址：
-  `https://github.com/ChouYangEn0401/ntu_easy_llm/releases/download/ntu_easy_llm-0.5.0/ntu_easy_llm-0.5.0-py3-none-any.whl`
+  `https://github.com/ChouYangEn/ntu_easy_llm/releases/download/ntu_easy_llm-0.5.0/ntu_easy_llm-0.5.0-py3-none-any.whl`

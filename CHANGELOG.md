@@ -5,7 +5,7 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
-GitHub：<https://github.com/ChouYangEn0401/ntu_easy_llm> · 下載（Releases）：<https://github.com/ChouYangEn0401/ntu_easy_llm/releases>
+GitHub：<https://github.com/ChouYangEn/ntu_easy_llm> · 下載（Releases）：<https://github.com/ChouYangEn/ntu_easy_llm/releases>
 
 ## [Unreleased]
 

@@ -1,7 +1,7 @@
 # 從 .whl 開始：安裝、設定、第一次使用
 
-> **GitHub**：<https://github.com/ChouYangEn0401/ntu_easy_llm>
-> **下載（Releases）**：<https://github.com/ChouYangEn0401/ntu_easy_llm/releases>
+> **GitHub**：<https://github.com/ChouYangEn/ntu_easy_llm>
+> **下載（Releases）**：<https://github.com/ChouYangEn/ntu_easy_llm/releases>
 > 這份以 **0.6.0a5**（預發布版）為準。別的版本請把下面所有 `0.6.0a5` 換成你拿到的版本號。
 
 這份寫給**手上只有一個 `.whl` 檔、其他什麼都沒有**的人。照順序做完，你會：
@@ -48,7 +48,7 @@
 
 ## 2. 取得 .whl 檔
 
-1. 打開 Releases 頁：<https://github.com/ChouYangEn0401/ntu_easy_llm/releases>
+1. 打開 Releases 頁：<https://github.com/ChouYangEn/ntu_easy_llm/releases>
 2. 找到你要的版本（例如 **ntu_easy_llm 0.6.0a5**），展開 **Assets**。
 3. 下載 `ntu_easy_llm-0.6.0a5-py3-none-any.whl`（`.tar.gz` 是原始碼包，一般人不用）。
 4. **不要改檔名**。pip 靠檔名認版本，改了會出現 `is not a valid wheel filename`。
@@ -56,7 +56,7 @@
 有裝 GitHub CLI（`gh`）的話，也可以用指令下載：
 
 ```bash
-gh release download ntu_easy_llm-0.6.0a5 -R ChouYangEn0401/ntu_easy_llm -p "*.whl"
+gh release download ntu_easy_llm-0.6.0a5 -R ChouYangEn/ntu_easy_llm -p "*.whl"
 ```
 
 > 也可以不先下載，直接把 Release 上的網址交給 pip，寫法見[第 4 節](#4-安裝)最後。
@@ -131,7 +131,7 @@ python -m pip install ".\ntu_easy_llm-0.6.0a5-py3-none-any.whl[yaml]"
 ### 不先下載、直接從網址裝
 
 ```bash
-python -m pip install "ntu_easy_llm[yaml] @ https://github.com/ChouYangEn0401/ntu_easy_llm/releases/download/ntu_easy_llm-0.6.0a5/ntu_easy_llm-0.6.0a5-py3-none-any.whl"
+python -m pip install "ntu_easy_llm[yaml] @ https://github.com/ChouYangEn/ntu_easy_llm/releases/download/ntu_easy_llm-0.6.0a5/ntu_easy_llm-0.6.0a5-py3-none-any.whl"
 ```
 
 不要 extras 就把 `[yaml]` 拿掉。
@@ -429,7 +429,7 @@ print(ask_chatgpt("用一句話介紹 Python"))
 
 ## 11. 升級、重裝、移除
 
-**升級**：到 [Releases](https://github.com/ChouYangEn0401/ntu_easy_llm/releases) 下載新版的 `.whl`，在**同一個虛擬環境**裡：
+**升級**：到 [Releases](https://github.com/ChouYangEn/ntu_easy_llm/releases) 下載新版的 `.whl`，在**同一個虛擬環境**裡：
 
 ```powershell
 python -m pip install --upgrade .\ntu_easy_llm-<新版本>-py3-none-any.whl
@@ -466,5 +466,5 @@ python -m pip uninstall ntu-easy-llm
 - [README](../README.md)：所有 API、Agent API（工具呼叫）、備援路由、舊版函式的完整範例。
 - [CHANGELOG](../CHANGELOG.md)：每一版改了什麼。
 - [架構文件](design/20261123-v06-architecture.md)：設定檔格式、各家來源的差異與限制。
-- 問題回報：<https://github.com/ChouYangEn0401/ntu_easy_llm/issues>
-- 原始碼與所有版本：<https://github.com/ChouYangEn0401/ntu_easy_llm> · <https://github.com/ChouYangEn0401/ntu_easy_llm/releases>
+- 問題回報：<https://github.com/ChouYangEn/ntu_easy_llm/issues>
+- 原始碼與所有版本：<https://github.com/ChouYangEn/ntu_easy_llm> · <https://github.com/ChouYangEn/ntu_easy_llm/releases>
