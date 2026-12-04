@@ -3,7 +3,7 @@
 > **教學從這裡開始**
 >
 > 1. 手上只有 `.whl` 檔、第一次用：[從 .whl 開始：安裝、設定、第一次使用（docs/GETTING_STARTED.md）](https://github.com/ChouYangEn/ntu_easy_llm/blob/master/docs/GETTING_STARTED.md)——安裝、不用金鑰就能跑的第一個範例、設定檔與 `.env`、常見錯誤、升級與移除。
-> 2. 接著設定各種來源（LM Studio、Ollama、API 金鑰、LLOP、訂閱登入、備援）：[新手設定教學（docs/TUTORIAL.md）](https://github.com/ChouYangEn/ntu_easy_llm/blob/master/docs/TUTORIAL.md)。
+> 2. 接著設定各種來源（LM Studio、Ollama、API 金鑰、llmop、訂閱登入、備援）：[新手設定教學（docs/TUTORIAL.md）](https://github.com/ChouYangEn/ntu_easy_llm/blob/master/docs/TUTORIAL.md)。
 >
 > GitHub：<https://github.com/ChouYangEn/ntu_easy_llm> · 下載 `.whl`（Releases）：<https://github.com/ChouYangEn/ntu_easy_llm/releases>
 
@@ -105,7 +105,7 @@ reply.text, reply.finish, reply.usage        # finish："stop"｜"length"｜"thi
   | 本地伺服器 | `local/{lmstudio, ollama, vllm, llamacpp, openai_compatible}` | — | 看伺服器與模型（`options.tools` 可指定） |
   | API 金鑰 | `remote/api_key/{openai, anthropic, gemini}` | — | ✓ |
   | API 金鑰（相容服務） | `remote/api_key/openai_compatible` | — | 看服務與模型 |
-  | LLOP | `remote/api_key/llop` | `ntu_easy_llm[llop]` | 看服務端的模型 |
+  | llmop | `remote/api_key/llop` | `ntu_easy_llm[llop]` | 看服務端的模型 |
   | 訂閱登入 | `remote/subscription/{claude, github_copilot, chatgpt}` | `ntu_easy_llm[claude-login]`／`[copilot]`／`[chatgpt]`（三個一起：`[subscriptions]`） | **✗ 只能聊天** |
 
   訂閱登入來源只有文字進出：帶 `tools` 呼叫會丟 `tools_unsupported`（「這個來源只能聊天，不支援工具（MCP）」），不會默默忽略；要用工具請改用 API 金鑰或本地來源。
@@ -147,8 +147,8 @@ python -m pip install ntu_easy_llm-<version>-py3-none-any.whl
 
 安裝後 import 不需要加 `src.` 前綴：`from ntu_easy_llm import ask_chatgpt`。
 
-選裝（extras，在檔名或套件名後面加 `[...]`，整串加雙引號，例如 `python -m pip install "ntu_easy_llm-<version>-py3-none-any.whl[yaml]"`）：`yaml`（YAML 設定檔）、`llop`（LLOP 來源）、
-`claude-login`／`copilot`／`chatgpt`／`subscriptions`（訂閱登入來源，只能聊天、沒有工具；見「備援路由、LLOP 與訂閱來源」）。
+選裝（extras，在檔名或套件名後面加 `[...]`，整串加雙引號，例如 `python -m pip install "ntu_easy_llm-<version>-py3-none-any.whl[yaml]"`）：`yaml`（YAML 設定檔）、`llop`（llmop 來源）、
+`claude-login`／`copilot`／`chatgpt`／`subscriptions`（訂閱登入來源，只能聊天、沒有工具；見「備援路由、llmop 與訂閱來源」）。
 
 從建虛擬環境、安裝、確認、不用金鑰的第一個範例，到常見錯誤與升級／移除，逐步寫在 [docs/GETTING_STARTED.md](https://github.com/ChouYangEn/ntu_easy_llm/blob/master/docs/GETTING_STARTED.md)。
 
@@ -722,7 +722,7 @@ text = parse_openai_response(resp)
 
 ---
 
-## 備援路由（waterfall）、LLOP 與訂閱來源（0.6 預發布）
+## 備援路由（waterfall）、llmop 與訂閱來源（0.6 預發布）
 
 > 介面與設定格式見 [docs/design/20261123-v06-architecture.md](docs/design/20261123-v06-architecture.md) 第 3.7、3.9 節。
 
@@ -753,9 +753,9 @@ except FallbackRequired as e:
     r = llm.resume(e.pending, use=e.pending.candidates[0])   # use=None＝放棄、丟原本的錯
 ```
 
-**LLOP**（`remote/api_key/llop`，本地模型發布服務）：要裝 `ntu_easy_llm[llop]`。LLOP 還沒上 PyPI，目前從 LLOP 的 GitHub release wheel 安裝（`pip install "<wheel 檔>[sdk]"`），或從原始碼 `pip install -e "<LLOP 的資料夾>[sdk]"`；沒裝這個 extra 的人完全不受影響（`import ntu_easy_llm` 不會載入 `llmop`）。
-設定只寫 `"llop_profile": "<SDK 設定檔名>"`；API key、簽章私鑰、釘選都在 LLOP SDK 自己的設定檔裡。
-LLOP v0.4 起沒有使用者帳號：API key 由服務提供者在 LLOP 管理頁建立，再把「API 連結＋key」交給你。加密：先 `llmop client prepare --profile <名稱>`，把印出的公鑰交給服務提供者建 key，拿到連結與 key 後 `llmop client add --profile <名稱> --api-link <連結> --fingerprint <worker 指紋>`；明文：`llmop client add-plain --profile <名稱> --api-link <連結>`（key 都在終端機提示輸入）。舊的 `llmop client enroll`（帳號密碼）已移除；舊帳號底下的 key 不會延續，要請服務提供者重新建。
+**llmop**（`remote/api_key/llop`，本地模型發布服務）：要裝 `ntu_easy_llm[llop]`。llmop 還沒上 PyPI，目前從 llmop 的 GitHub release wheel 安裝（`pip install "<wheel 檔>[sdk]"`），或從原始碼 `pip install -e "<llmop 的資料夾>[sdk]"`；沒裝這個 extra 的人完全不受影響（`import ntu_easy_llm` 不會載入 `llmop`）。
+設定只寫 `"llop_profile": "<SDK 設定檔名>"`；API key、簽章私鑰、釘選都在 llmop SDK 自己的設定檔裡。
+llmop v0.4 起沒有使用者帳號：API key 由服務提供者在 llmop 管理頁建立，再把「API 連結＋key」交給你。加密：先 `llmop client prepare --profile <名稱>`，把印出的公鑰交給服務提供者建 key，拿到連結與 key 後 `llmop client add --profile <名稱> --api-link <連結> --fingerprint <worker 指紋>`；明文：`llmop client add-plain --profile <名稱> --api-link <連結>`（key 都在終端機提示輸入）。舊的 `llmop client enroll`（帳號密碼）已移除；舊帳號底下的 key 不會延續，要請服務提供者重新建。
 錯誤：API 連結換了 → `kind == "link_changed"`，向服務提供者拿新連結後 `llmop client set-link`；超過這把 key 的上限（429 `tokens_limit_exceeded`／`rate_limit_exceeded`）→ `rate_limited`，`retry_after` 是幾秒後解除；key 被服務提供者暫停（403 `key_disabled`）→ `auth_invalid`，請他重新啟用。
 
 **訂閱來源**（`remote/subscription/claude`、`github_copilot`、`chatgpt`）：用這台電腦已登入的官方 CLI，另外安裝對應的登入套件。**只給本人使用**（用的是你個人的訂閱；見下方「訂閱登入來源的使用聲明」）。**只能聊天、沒有工具（MCP）**：帶 `tools` 呼叫會丟 `tools_unsupported`，不會默默忽略。
@@ -775,7 +775,7 @@ LLOP v0.4 起沒有使用者帳號：API key 由服務提供者在 LLOP 管理�
 
 訂閱來源經 ClaudeLogin、GithubCopilotLogin、ChatGPTLogin 這三個套件，呼叫**你自己在這台電腦上已登入的官方 CLI**，用的是你個人的訂閱帳號。
 
-1. **不推薦拿個人訂閱服務別人**：不建議把個人訂閱拿來服務其他人、轉售、共用或分享出去——例如經 LLOP 之類的通道提供給別人、放進給訪客使用的 AI 功能，或放進給別人用的備援鏈。目錄上這幾個來源標「只給本人使用」就是這個意思。
+1. **不推薦拿個人訂閱服務別人**：不建議把個人訂閱拿來服務其他人、轉售、共用或分享出去——例如經 llmop 之類的通道提供給別人、放進給訪客使用的 AI 功能，或放進給別人用的備援鏈。目錄上這幾個來源標「只給本人使用」就是這個意思。
 2. **條款由你自己確認**：每個訂閱服務（例如 Claude、GitHub Copilot、ChatGPT）都有自己的使用條款與政策。某種用法是否被允許，請你自己閱讀並理解該服務的條款，並自行負責。
 3. **本專案只提供技術介面**：本專案及其作者、維護者不代表任何服務商，與你如何使用自己的訂閱無關，也不對違反服務條款所造成的後果（例如帳號被限制或停用）負責。函式庫技術上不阻擋任何用法，但「沒被擋」不代表服務商允許。
 4. 這段是對 MIT 授權中「按現狀提供、不附任何擔保」的補充說明，不是額外的授權條件。
@@ -785,7 +785,7 @@ LLOP v0.4 起沒有使用者帳號：API key 由服務提供者在 LLOP 管理�
 
 **Usage notice for subscription sources.** The subscription sources call, through the ClaudeLogin, GithubCopilotLogin and ChatGPTLogin packages, the official CLI that **you** have signed in to on your own machine, using your personal subscription.
 
-1. **Not recommended for serving others.** We do not recommend using a personal subscription to serve other people, or to resell, pool or share access — for example through a relay channel such as LLOP, an AI feature offered to guests, or a fallback chain used by other people. This is what the "for personal use only" label in the catalog means.
+1. **Not recommended for serving others.** We do not recommend using a personal subscription to serve other people, or to resell, pool or share access — for example through a relay channel such as llmop, an AI feature offered to guests, or a fallback chain used by other people. This is what the "for personal use only" label in the catalog means.
 2. **You check the terms.** Each subscription service (for example Claude, GitHub Copilot, ChatGPT) has its own terms of use and policies. Whether a particular use is allowed is for you to read, understand and take responsibility for.
 3. **Technical interface only.** This project and its authors and maintainers do not represent any service provider, are not involved in how you use your subscription, and are not responsible for the consequences of violating a provider's terms (such as account restrictions or suspension). The library does not technically block any use; not being blocked does not mean a use is permitted by the provider.
 4. This notice supplements the "as is, without warranty" clause of the MIT License; it is not an additional license condition.

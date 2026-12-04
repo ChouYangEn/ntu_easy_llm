@@ -1,4 +1,4 @@
-# 新手教學：用一份設定檔，切換本地模型、API 金鑰、LLOP 與訂閱
+# 新手教學：用一份設定檔，切換本地模型、API 金鑰、llmop 與訂閱
 
 這份教學寫給**沒什麼電腦概念的人**。照著一步一步做，每一步都寫了「要打什麼」「會看到什麼」「不是這樣怎麼辦」。
 完整的說明在 [README](../README.md)；設計細節在 [docs/design/20261123-v06-architecture.md](design/20261123-v06-architecture.md)。
@@ -21,7 +21,7 @@
   |---|---|---|
   | 本地伺服器 | 你自己電腦上的 LM Studio、Ollama | 看伺服器與模型 |
   | API 金鑰 | OpenAI、Anthropic、Gemini | 可以 |
-  | LLOP | 別人用 LLOP 分享給你的模型 | 看服務端的模型 |
+  | llmop | 別人用 llmop 分享給你的模型 | 看服務端的模型 |
   | 訂閱登入 | 你電腦上已登入的 Claude、GitHub Copilot、ChatGPT 官方工具 | **不行，只能聊天** |
 
 - 還可以設定**備援**：第一個來源不能用（額度用完、金鑰失效）時，自動或問過你之後換下一個。
@@ -39,7 +39,7 @@
 
 - **本地 LM Studio**：已經裝好 LM Studio、下載好一個模型。
 - **API 金鑰**：例如 OpenAI 的 API key（`sk-` 開頭的一串字）。
-- **LLOP**：別人給你的 API 連結和 key，並且已經照 LLOP 的教學建好設定檔。
+- **llmop**：別人給你的 API 連結和 key，並且已經照 llmop 的教學建好設定檔。
 - **訂閱登入**：已經照 ClaudeLogin／GithubCopilotLogin／ChatGPTLogin 的教學，在這台電腦裝好官方工具並登入。
 
 先認識幾個詞：
@@ -132,7 +132,7 @@
 | 你要用 | 寫在 `[...]` 裡 |
 |---|---|
 | 只用本地模型或 API 金鑰 | 不用寫（整個 `[...]` 拿掉） |
-| LLOP | `llop` |
+| llmop | `llop` |
 | Claude 訂閱 | `claude-login` |
 | GitHub Copilot 訂閱 | `copilot` |
 | ChatGPT 訂閱 | `chatgpt` |
@@ -141,9 +141,9 @@
 
 好幾個用逗號隔開，例如 `[llop,subscriptions]`。
 
-> `[llop]` 裝到的 LLOP SDK 是 **0.3.0a3**，可以連 0.3.0a4 的 LLOP 伺服器：0.3.0a4 只改了伺服器的啟動畫面（不再印完整的 API 連結），SDK 沒有變（見 LLOP 的 CHANGELOG）。
+> `[llop]` 裝到的 llmop SDK 是 **0.3.0a3**，可以連 0.3.0a4 的 llmop 伺服器：0.3.0a4 只改了伺服器的啟動畫面（不再印完整的 API 連結），SDK 沒有變（見 llmop 的 CHANGELOG）。
 
-1. **做什麼**：安裝套件。下面這行是「LLOP＋三種訂閱」的寫法，照上表改 `[...]` 裡的字。
+1. **做什麼**：安裝套件。下面這行是「llmop＋三種訂閱」的寫法，照上表改 `[...]` 裡的字。
 2. **打什麼**：
 
    ```powershell
@@ -185,7 +185,7 @@
    remote  遠端服務
      remote/api_key  API 金鑰
        remote/api_key/openai  OpenAI  [可用]  [工具 ✓]
-       remote/api_key/llop  LLOP（本地模型發布服務）  [可用]  [工具：看伺服器與模型]
+       remote/api_key/llop  llmop（本地模型發布服務）  [可用]  [工具：看伺服器與模型]
      remote/subscription  訂閱登入（這台已登入的官方 CLI）
        remote/subscription/claude  Claude（訂閱）  [可用]  [工具 ✗ 只能聊天]
    ```
@@ -194,7 +194,7 @@
 4. **不是這樣怎麼辦**：你要用的來源寫 `[不可用: 要先安裝 ntu_easy_llm[...]…]`，例如：
 
    ```
-   remote/api_key/llop  LLOP（本地模型發布服務）  [不可用: 要先安裝 ntu_easy_llm[llop]]  [工具：看伺服器與模型]
+   remote/api_key/llop  llmop（本地模型發布服務）  [不可用: 要先安裝 ntu_easy_llm[llop]]  [工具：看伺服器與模型]
    ```
 
    照方括號裡的名字回到步驟 4，把它加進 `[...]` 重裝一次。想看英文：`ntu_easy_llm catalog --locale en`。
@@ -245,7 +245,7 @@
    }
    ```
 
-   **範本三：只有 LLOP**
+   **範本三：只有 llmop**
 
    ```json
    {
@@ -312,14 +312,14 @@
    |---|---|---|
    | `lmstudio` | 本地 LM Studio | `1234` 換成 LM Studio 畫面上顯示的埠號；`example-model` 等一下（步驟 7）換成真的模型名稱 |
    | `openai` | OpenAI 的 API 金鑰 | 金鑰放在環境變數 `MY_OPENAI_KEY`（步驟 8）；`model` 換成你要的模型 |
-   | `friend` | LLOP | `llop_profile` 填**你在 LLOP 那邊建的設定檔名稱**（見下面說明）；`any`＝讓對方伺服器決定模型 |
+   | `friend` | llmop | `llop_profile` 填**你在 llmop 那邊建的設定檔名稱**（見下面說明）；`any`＝讓對方伺服器決定模型 |
    | `claude_sub` | Claude 訂閱 | `haiku` 可以換 `sonnet`、`opus`。GitHub Copilot 把 `source` 換成 `remote/subscription/github_copilot`、ChatGPT 換成 `remote/subscription/chatgpt`，並把 `"model": "haiku"` 那行刪掉（用那個工具的預設模型） |
 
-   **`llop_profile` 填什麼**：LLOP（v0.4 起）沒有使用者帳號，服務提供者在他的管理頁建好 API key，再把「API 連結＋key」交給你。照 LLOP 的教學，你會在電腦上建一個 LLOP 自己的設定檔：
+   **`llop_profile` 填什麼**：llmop（v0.4 起）沒有使用者帳號，服務提供者在他的管理頁建好 API key，再把「API 連結＋key」交給你。照 llmop 的教學，你會在電腦上建一個 llmop 自己的設定檔：
    - **明文**設定檔（`llmop client add-plain`），教學裡叫 `tiny`；
    - **加密**設定檔：先 `llmop client prepare` 產生公鑰交給服務提供者，他建好 key 後你再 `llmop client add`，教學裡叫 `home`。
 
-   範本裡寫的是 `tiny`；你用加密的話改成 `home`。這是 LLOP 設定檔的名字，跟 `profiles.json` 裡的 profile 名字（`friend`）是兩回事。
+   範本裡寫的是 `tiny`；你用加密的話改成 `home`。這是 llmop 設定檔的名字，跟 `profiles.json` 裡的 profile 名字（`friend`）是兩回事。
 
    `"default"` 是「沒指定時用哪一組」，要寫成這份檔案裡有的其中一個 profile 名字。
 3. **會看到什麼**：資料夾裡多了 `profiles.json`。打 `dir` 可以看到它。
@@ -367,16 +367,16 @@
    - 想讓它一直有效：打 `setx MY_OPENAI_KEY "sk-xxxx"`，然後**關掉 PowerShell 重開**。注意金鑰會存在這台電腦的使用者設定裡。
    - 千萬不要把金鑰貼進 `profiles.json`、聊天或截圖。
 
-### 步驟 9：（LLOP）確認 LLOP 設定檔在
+### 步驟 9：（llmop）確認 llmop 設定檔在
 
-1. **做什麼**：LLOP 的 key 與連結不放在 ntu_easy_llm 的設定檔，而是放在 LLOP 自己的設定檔。先確認它在。
+1. **做什麼**：llmop 的 key 與連結不放在 ntu_easy_llm 的設定檔，而是放在 llmop 自己的設定檔。先確認它在。
 2. **打什麼**：
 
    ```powershell
    llmop client profiles
    ```
 
-3. **會看到什麼**：每行一個 LLOP 設定檔，第一欄是名字，第二欄是明文（`plain`）或加密（`e2e`），例如：
+3. **會看到什麼**：每行一個 llmop 設定檔，第一欄是名字，第二欄是明文（`plain`）或加密（`e2e`），例如：
 
    ```
    tiny	plain	ready	https://api.example.test/…	釘選 0
@@ -384,8 +384,8 @@
 
    第一欄的名字要跟 `profiles.json` 裡 `friend` 的 `"llop_profile"` 一樣。
 4. **不是這樣怎麼辦**：
-   - 一個設定檔都沒有：照 LLOP 教學「別人給了我連結和 key」那段（`llmop client add-plain`，或加密的 `prepare` → `add`）做完再回來。
-   - 以前用帳號（`llmop client enroll`）建的設定檔：LLOP v0.4 沒有帳號了，舊帳號的 key 不會延續；請服務提供者重新建 key，再照上面重建設定檔。
+   - 一個設定檔都沒有：照 llmop 教學「別人給了我連結和 key」那段（`llmop client add-plain`，或加密的 `prepare` → `add`）做完再回來。
+   - 以前用帳號（`llmop client enroll`）建的設定檔：llmop v0.4 沒有帳號了，舊帳號的 key 不會延續；請服務提供者重新建 key，再照上面重建設定檔。
    - `llmop` 這個字「無法辨識」：步驟 4 沒有加 `llop`，或虛擬環境沒啟用。
 
 ### 步驟 10：（訂閱）確認官方工具找得到
@@ -425,11 +425,11 @@
    | `error [auth_invalid]: profile openai: environment variable MY_OPENAI_KEY is not set` | 環境變數沒設 | 做步驟 8（同一個視窗） |
    | `config error: profiles.openai.api_key: a config may not contain the key itself — …` | 把金鑰寫進設定檔了 | 從設定檔刪掉，改用 `api_key_env` |
    | `config error: cannot read config file profiles.json: No such file or directory` | 不在對的資料夾 | 先 `cd $HOME\easyllm-demo` |
-   | `failed [bad_request] …: llop: profile_not_found: 找不到設定檔「tiny」。…`（probe 時） | `llop_profile` 跟 LLOP 設定檔名稱對不上 | 做步驟 9 |
-   | `error [link_changed]: …` | LLOP 的 API 連結換了 | 向提供者拿新連結，`llmop client set-link --profile tiny <新連結>`（`tiny` 換成你的 LLOP 設定檔名稱） |
+   | `failed [bad_request] …: llop: profile_not_found: 找不到設定檔「tiny」。…`（probe 時） | `llop_profile` 跟 llmop 設定檔名稱對不上 | 做步驟 9 |
+   | `error [link_changed]: …` | llmop 的 API 連結換了 | 向提供者拿新連結，`llmop client set-link --profile tiny <新連結>`（`tiny` 換成你的 llmop 設定檔名稱） |
    | `error [quota_exhausted]: …` | 額度用完 | 等額度回來，或設定備援（步驟 12） |
-   | `error [rate_limited]: …: tokens_limit_exceeded …` 或 `rate_limit_exceeded` | 超過 LLOP 這把 key 的上限（token 數或次數） | 等一下再試（錯誤帶的 `retry_after` 是幾秒後解除），或設定備援 |
-   | `error [auth_invalid]: …: key_disabled …` | LLOP 服務提供者把這把 key 暫停了 | 請服務提供者重新啟用 |
+   | `error [rate_limited]: …: tokens_limit_exceeded …` 或 `rate_limit_exceeded` | 超過 llmop 這把 key 的上限（token 數或次數） | 等一下再試（錯誤帶的 `retry_after` 是幾秒後解除），或設定備援 |
+   | `error [auth_invalid]: …: key_disabled …` | llmop 服務提供者把這把 key 暫停了 | 請服務提供者重新啟用 |
 
    結束碼：0＝成功、1＝供應商或網路失敗、2＝設定有問題。
 
@@ -511,8 +511,8 @@
 **金鑰到底放哪？**
 放環境變數（步驟 8），設定檔只寫 `"api_key_env": "變數名"`。寫程式的人也可以用 `"secret": "<scheme>:<名稱>"` 接自己的保管箱，見 README。
 
-**LLOP 的 key 放哪？**
-放在 LLOP 自己的設定檔（`llmop client add-plain`，或加密的 `prepare` → `add` 建的），ntu_easy_llm 的設定檔只寫 `"llop_profile": "名字"`。
+**llmop 的 key 放哪？**
+放在 llmop 自己的設定檔（`llmop client add-plain`，或加密的 `prepare` → `add` 建的），ntu_easy_llm 的設定檔只寫 `"llop_profile": "名字"`。
 
 **我想在 Python 程式裡用，不是用指令？**
 
@@ -528,7 +528,7 @@ print(llm.chat([{"role": "user", "content": "你好"}]).text)
 ## 訂閱來源的使用聲明（一定要看）
 
 - 訂閱來源用的是**你自己在這台電腦上登入的個人訂閱**，目錄上標「只給本人使用」。
-- **不推薦拿個人訂閱服務別人**：不要轉售、共用，也不要把它放進給別人用的服務或備援鏈（例如經 LLOP 之類的通道分給別人）。
+- **不推薦拿個人訂閱服務別人**：不要轉售、共用，也不要把它放進給別人用的服務或備援鏈（例如經 llmop 之類的通道分給別人）。
 - **條款你自己看**：每個訂閱服務都有自己的使用條款，某種用法可不可以，請自己讀過、自己負責。
 - 完整聲明：README 的〈[訂閱登入來源的使用聲明](../README.md#訂閱登入來源的使用聲明)〉。
 
@@ -539,6 +539,6 @@ print(llm.chat([{"role": "user", "content": "你好"}]).text)
 - 讀 README 的「0.6 預發布：設定檔＋各家 adapter＋命令列」：`probe --send`、串流、`list_models()`。
 - 讀 README 的「備援路由（waterfall）」：在程式裡處理 `ask` 模式（`FallbackRequired`、`resume`）。
 - 讀架構文件第 5 節：各家來源的差異與限制。
-- 要分享自己電腦上的模型給朋友：看 LocalLLMOutsiderProvider（LLOP）的教學。
+- 要分享自己電腦上的模型給朋友：看 LocalLLMOutsiderProvider（llmop）的教學。
 - 遇到錯誤、要升級或移除：看 [GETTING_STARTED 第 10、11 節](GETTING_STARTED.md#10-常見錯誤與排解)。
 - 原始碼、所有版本與問題回報：<https://github.com/ChouYangEn/ntu_easy_llm>（[Releases](https://github.com/ChouYangEn/ntu_easy_llm/releases)、[Issues](https://github.com/ChouYangEn/ntu_easy_llm/issues)）。

@@ -1,7 +1,7 @@
 # ntu_easy_llm 0.6 架構（介面凍結版）
 
 - 日期：2026-11-23
-- 狀態：介面已凍結；`0.6.0a1` 起包含 HTTP adapter、waterfall 路由、LLOP 與訂閱 adapter
+- 狀態：介面已凍結；`0.6.0a1` 起包含 HTTP adapter、waterfall 路由、llmop 與訂閱 adapter
 - 用途：給要在 ntu_easy_llm 上面寫 adapter、或拿它當 LLM 底層的程式看的說明。這裡列的公開名稱與簽名，之後只會**加**（有預設值的欄位、kw-only 參數），不會改或刪；真的要改，先發提案。
 
 ---
@@ -21,7 +21,7 @@ ntu_easy_llm 是**乾淨的 LLM 底層**，只做兩件事：
 上層應用（agent 外殼、UI）
         │  import
         ▼
-ntu_easy_llm  ── 只用標準庫；選裝 extra 才有 PyYAML（[yaml]）、LLOP SDK（[llop]）
+ntu_easy_llm  ── 只用標準庫；選裝 extra 才有 PyYAML（[yaml]）、llmop SDK（[llop]）
         │  （extra，延遲 import）
         ▼
 各家 HTTP API ／ 本機或區網的模型伺服器 ／ 這台已登入的官方 CLI
@@ -41,14 +41,14 @@ local/                       這台或區網的伺服器；沒有帳號級的驗
 remote/
   api_key/                   向服務商拿的金鑰
     openai  anthropic  gemini  openai_compatible
-    llop                     LLOP（本地模型發布服務）；要安裝 ntu_easy_llm[llop]
+    llop                     llmop（本地模型發布服務）；要安裝 ntu_easy_llm[llop]
   subscription/              這台已登入的官方 CLI
     claude  github_copilot  chatgpt
 ```
 
 - 路徑格式固定：`local/<p>`、`remote/api_key/<p>`、`remote/subscription/<p>`（`<p>` 是小寫英數與底線）。
 - `local/fake` 是測試用的來源（`FakeAdapter`），不出現在目錄裡。
-- LLOP 放在 `remote/api_key`：對使用的一方來說它有金鑰、有額度、會被撤銷，錯誤碼也照遠端的方式分類。在跑模型那台機器上直接打它免金鑰的本機端點時，算 `local/openai_compatible`。
+- llmop 放在 `remote/api_key`：對使用的一方來說它有金鑰、有額度、會被撤銷，錯誤碼也照遠端的方式分類。在跑模型那台機器上直接打它免金鑰的本機端點時，算 `local/openai_compatible`。
 
 ## 3. 模組與凍結的公開介面
 
@@ -283,9 +283,9 @@ def leaves(*, locale="zh-TW") -> list[SourceNode]
 def list_llop_profiles() -> list[str]              # 沒裝 [llop] → []
 ```
 
-- `fields` 是連線那一步要問的（`base_url`、`model`、`secret`、`llop_profile`），`detail_fields` 是細節（放進 `options`：`max_tokens`、`temperature`、`timeout`、本地的 `context_size`／`tools`、訂閱的 `effort`、LLOP 的 `transport`）。
+- `fields` 是連線那一步要問的（`base_url`、`model`、`secret`、`llop_profile`），`detail_fields` 是細節（放進 `options`：`max_tokens`、`temperature`、`timeout`、本地的 `context_size`／`tools`、訂閱的 `effort`、llmop 的 `transport`）。
 - `secret` 類欄位：UI 收下金鑰後由**呼叫端**存進保管箱或環境變數，profile 只寫引用。
-- `available`：有 adapter、而且它的 `check` 說這台能用才是 True；不能用時 `unavailable_reason` 寫原因（例如「要先安裝 ntu_easy_llm[llop]」「這個版本還沒有這個來源的 adapter」）。HTTP adapter（`local/*` 全部、`remote/api_key/{openai, anthropic, gemini, openai_compatible}`）只用標準函式庫，一律可用（見第 5 節）；LLOP、訂閱 adapter 加進來後也會自動變成可用。
+- `available`：有 adapter、而且它的 `check` 說這台能用才是 True；不能用時 `unavailable_reason` 寫原因（例如「要先安裝 ntu_easy_llm[llop]」「這個版本還沒有這個來源的 adapter」）。HTTP adapter（`local/*` 全部、`remote/api_key/{openai, anthropic, gemini, openai_compatible}`）只用標準函式庫，一律可用（見第 5 節）；llmop、訂閱 adapter 加進來後也會自動變成可用。
 
 ### 3.6 conversation（可選）
 
@@ -410,9 +410,9 @@ def switch_notice(to_id, reason, locale="zh-TW", *, to_label="") -> str   # 「�
 |---|---|---|
 | OpenAI 風格（openai、gemini、openai_compatible、lmstudio、vllm、llamacpp）、Anthropic、Ollama 的 HTTP adapter；各家的 `register_classifier` 規則；命令列 `catalog`／`models`／`probe`／`chat` | `adapters/` | `Adapter`、`Capabilities`、`ModelInfo`、`ProbeResult`、`classify`、`register_adapter` |
 | 備援路由：一個包住多個成員的類別，對外看起來跟單一 adapter 一樣（`chat` 回 `ChatResult`，另有 `resume(pending, use=...)`、`status()`），以及 `ProfileSet` 取得它的方法 | `ntu_easy_llm.router` | `waterfall` 的所有型別、`ProfileSet.resolve()` |
-| LLOP adapter（extra `[llop]`，延遲 import LLOP SDK）與訂閱 adapter（claude、github_copilot、chatgpt；只回文字） | `adapters/` | `Adapter`、factory 的 `check`、`ErrorKind.LINK_CHANGED`／`TRUST` |
+| llmop adapter（extra `[llop]`，延遲 import llmop SDK）與訂閱 adapter（claude、github_copilot、chatgpt；只回文字） | `adapters/` | `Adapter`、factory 的 `check`、`ErrorKind.LINK_CHANGED`／`TRUST` |
 
-### 3.9 備援路由、LLOP adapter、訂閱 adapter（0.6 預發布加入）
+### 3.9 備援路由、llmop adapter、訂閱 adapter（0.6 預發布加入）
 
 **`ntu_easy_llm.router`**
 
@@ -479,12 +479,12 @@ ProfileSet.router(name=None, *, http=None, **kw) -> Router      # chain 或單�
 **`adapters/llop.py`（`remote/api_key/llop`，extra `[llop]`）**
 
 - 延遲 import `llmop.sdk`；`import ntu_easy_llm`、目錄、`check()` 都不載入它（`check()` 只用 `find_spec("llmop")`，沒裝回「要先安裝 ntu_easy_llm[llop]」）。
-- `llop_profile`（預設 `default`）＝LLOP SDK 在這台的設定檔名；API key、簽章私鑰、釘選都在 SDK 那邊，EasyLLM 的設定不放。
+- `llop_profile`（預設 `default`）＝llmop SDK 在這台的設定檔名；API key、簽章私鑰、釘選都在 SDK 那邊，EasyLLM 的設定不放。
 - `model` 空或 `any`＝伺服器決定；`transport`（`auto`／`e2e`／`plain`）、`max_tokens`、`temperature`、`timeout`（當成 SDK 的 `deadline`）照傳。
 - `SdkError.kind_hint` → `ErrorKind`：`quota`→QUOTA_EXHAUSTED、`auth`→AUTH_INVALID、`rate`→RATE_LIMITED、`link_changed`→LINK_CHANGED、`offline`→CONNECTION、`timeout`→TIMEOUT、`trust`→TRUST、`bad_request`→BAD_REQUEST、`server`→SERVER_ERROR、`unknown`→UNKNOWN；後三種再用通用規則細分（`queue_full`／`gateway_busy`→OVERLOADED、context 太長、找不到模型、工具被拒）。`retry_after` 照帶。
 - `link_changed` 直接丟出（不重試、不自己找新連結），訊息附 `llmop client set-link --profile <名稱> <新連結>`。
 - `capabilities()`：`tools`／`vision` 是 `None`（看伺服器的模型）、`stop=True`、沒有串流；`list_models()` 用 `Client.models()`；使用者訊息的圖片轉成 `image_url` data URL。
-- 安裝：LLOP 不在 PyPI，`[llop]` 直接指向 LLOP 官方 GitHub release 的 wheel 網址（不寫裸套件名，避免有人在 PyPI 搶註同名套件）；也可以先 `pip install -e <LLOP 資料夾>[sdk]`。沒裝 extra 的人不受影響。
+- 安裝：llmop 不在 PyPI，`[llop]` 直接指向 llmop 官方 GitHub release 的 wheel 網址（不寫裸套件名，避免有人在 PyPI 搶註同名套件）；也可以先 `pip install -e <llmop 資料夾>[sdk]`。沒裝 extra 的人不受影響。
 
 **`adapters/subscription.py`（`remote/subscription/claude`／`github_copilot`／`chatgpt`）**
 
@@ -572,5 +572,5 @@ ProfileSet.router(name=None, *, http=None, **kw) -> Router      # chain 或單�
 ### 5.5 不做的事
 
 - 不載入、不卸載本機模型（LM Studio、Ollama 都一樣）；`probe(send=False)` 也不會觸發載入。
-- 不重試、不換來源（交給 router）；不做 LLOP 與訂閱來源（另外的 adapter）。
+- 不重試、不換來源（交給 router）；不做 llmop 與訂閱來源（另外的 adapter）。
 - 不碰供應商 SDK；不讀 `.env` 或任何設定檔以外的地方拿金鑰。

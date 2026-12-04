@@ -225,7 +225,7 @@ def test_bad_sdk_profile_is_an_llm_error(fake_sdk, monkeypatch):
     assert ei.value.kind is ErrorKind.BAD_REQUEST
 
 
-# -- LLOP v0.4 server codes ----------------------------------------------------
+# -- llmop v0.4 server codes ----------------------------------------------------
 # The hints below are what the v0.4 SDK gives for these codes (it has no entry for them and falls back to the
 # HTTP status: 429 -> rate, 403 -> bad_request); the adapter decides them by code.
 
@@ -276,14 +276,14 @@ def test_v04_key_disabled_falls_back(fake_sdk):
 
 
 def _real_sdk_errors():
-    """The installed LLOP SDK's ``errors`` module, loaded from its file (does not import ``llmop.sdk``)."""
+    """The installed llmop SDK's ``errors`` module, loaded from its file (does not import ``llmop.sdk``)."""
     spec = importlib.util.find_spec("llmop")
     if spec is None or not spec.submodule_search_locations:
-        pytest.skip("LLOP SDK not installed")
+        pytest.skip("llmop SDK not installed")
     import pathlib
     path = pathlib.Path(list(spec.submodule_search_locations)[0]) / "sdk" / "errors.py"
     if not path.is_file():
-        pytest.skip("LLOP SDK has no sdk/errors.py")
+        pytest.skip("llmop SDK has no sdk/errors.py")
     mspec = importlib.util.spec_from_file_location("_llop_sdk_errors_contract", path)
     mod = importlib.util.module_from_spec(mspec)
     mspec.loader.exec_module(mod)
@@ -306,7 +306,7 @@ def test_contract_with_installed_sdk_errors(code, status, kind):
 
 
 def test_library_never_calls_removed_sdk_functions():
-    """LLOP v0.4 removed accounts: enroll / revoke / rotate_signing_key only raise. Nothing here may call them."""
+    """llmop v0.4 removed accounts: enroll / revoke / rotate_signing_key only raise. Nothing here may call them."""
     import pathlib
     import re
     root = pathlib.Path(__file__).resolve().parents[1] / "src" / "ntu_easy_llm"

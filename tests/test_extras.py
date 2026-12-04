@@ -1,4 +1,4 @@
-"""pyproject optional extras: the login packages and LLOP come from GitHub release wheels by URL (no network)."""
+"""pyproject optional extras: the login packages and llmop come from GitHub release wheels by URL (no network)."""
 from __future__ import annotations
 
 import re
