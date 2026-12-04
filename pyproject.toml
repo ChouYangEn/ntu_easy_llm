@@ -54,7 +54,7 @@ yaml = [
 # direct URL, never a bare name (someone could register that name on PyPI). A checkout works too:
 # `pip install -e <LLOP checkout>[sdk]` before installing this extra.
 llop = [
-    "localllm-outsider-provider[sdk] @ https://github.com/ChouYangEn0401/LocalLLMOutsiderProvider/releases/download/v0.4.0a1/localllm_outsider_provider-0.4.0a1-py3-none-any.whl",
+    "localllm-outsider-provider[sdk] @ https://github.com/ChouYangEn0401/LocalLLMOutsiderProvider/releases/download/v0.4.0a3/localllm_outsider_provider-0.4.0a3-py3-none-any.whl",
 ]
 # remote/subscription/* sources: the login packages are separate projects (each wraps an official CLI and keeps
 # its own MCP / agent features); this library only calls their ask(), text in and out, no tools. Not on PyPI:

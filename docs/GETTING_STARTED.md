@@ -2,7 +2,7 @@
 
 > **GitHub**：<https://github.com/ChouYangEn0401/ntu_easy_llm>
 > **下載（Releases）**：<https://github.com/ChouYangEn0401/ntu_easy_llm/releases>
-> 這份以 **0.6.0a4**（預發布版）為準。別的版本請把下面所有 `0.6.0a4` 換成你拿到的版本號。
+> 這份以 **0.6.0a5**（預發布版）為準。別的版本請把下面所有 `0.6.0a5` 換成你拿到的版本號。
 
 這份寫給**手上只有一個 `.whl` 檔、其他什麼都沒有**的人。照順序做完，你會：
 
@@ -49,14 +49,14 @@
 ## 2. 取得 .whl 檔
 
 1. 打開 Releases 頁：<https://github.com/ChouYangEn0401/ntu_easy_llm/releases>
-2. 找到你要的版本（例如 **ntu_easy_llm 0.6.0a4**），展開 **Assets**。
-3. 下載 `ntu_easy_llm-0.6.0a4-py3-none-any.whl`（`.tar.gz` 是原始碼包，一般人不用）。
+2. 找到你要的版本（例如 **ntu_easy_llm 0.6.0a5**），展開 **Assets**。
+3. 下載 `ntu_easy_llm-0.6.0a5-py3-none-any.whl`（`.tar.gz` 是原始碼包，一般人不用）。
 4. **不要改檔名**。pip 靠檔名認版本，改了會出現 `is not a valid wheel filename`。
 
 有裝 GitHub CLI（`gh`）的話，也可以用指令下載：
 
 ```bash
-gh release download ntu_easy_llm-0.6.0a4 -R ChouYangEn0401/ntu_easy_llm -p "*.whl"
+gh release download ntu_easy_llm-0.6.0a5 -R ChouYangEn0401/ntu_easy_llm -p "*.whl"
 ```
 
 > 也可以不先下載，直接把 Release 上的網址交給 pip，寫法見[第 4 節](#4-安裝)最後。
@@ -96,23 +96,23 @@ source .venv/bin/activate
 **Windows（PowerShell）**
 
 ```powershell
-python -m pip install .\ntu_easy_llm-0.6.0a4-py3-none-any.whl
+python -m pip install .\ntu_easy_llm-0.6.0a5-py3-none-any.whl
 ```
 
 **macOS／Linux**
 
 ```bash
-python -m pip install ./ntu_easy_llm-0.6.0a4-py3-none-any.whl
+python -m pip install ./ntu_easy_llm-0.6.0a5-py3-none-any.whl
 ```
 
-`.whl` 不在目前資料夾的話，把 `.\` 換成完整路徑。最後一行出現 `Successfully installed ... ntu-easy-llm-0.6.0a4` 就裝好了。
+`.whl` 不在目前資料夾的話，把 `.\` 換成完整路徑。最後一行出現 `Successfully installed ... ntu-easy-llm-0.6.0a5` 就裝好了。
 
 ### 選裝的功能（extras）
 
 在檔名後面加 `[...]`，**整串用雙引號包起來**（PowerShell 和 zsh 都需要）：
 
 ```powershell
-python -m pip install ".\ntu_easy_llm-0.6.0a4-py3-none-any.whl[yaml]"
+python -m pip install ".\ntu_easy_llm-0.6.0a5-py3-none-any.whl[yaml]"
 ```
 
 好幾個用逗號隔開，例如 `"...whl[yaml,llop]"`。
@@ -131,7 +131,7 @@ python -m pip install ".\ntu_easy_llm-0.6.0a4-py3-none-any.whl[yaml]"
 ### 不先下載、直接從網址裝
 
 ```bash
-python -m pip install "ntu_easy_llm[yaml] @ https://github.com/ChouYangEn0401/ntu_easy_llm/releases/download/ntu_easy_llm-0.6.0a4/ntu_easy_llm-0.6.0a4-py3-none-any.whl"
+python -m pip install "ntu_easy_llm[yaml] @ https://github.com/ChouYangEn0401/ntu_easy_llm/releases/download/ntu_easy_llm-0.6.0a5/ntu_easy_llm-0.6.0a5-py3-none-any.whl"
 ```
 
 不要 extras 就把 `[yaml]` 拿掉。
@@ -144,7 +144,7 @@ python -m pip install "ntu_easy_llm[yaml] @ https://github.com/ChouYangEn0401/nt
 | Python 的 `import` | `ntu_easy_llm` |
 | 命令列指令 | `ntu_easy_llm`（也可以 `python -m ntu_easy_llm.cli`） |
 
-0.6.0a4 是預發布版（`a` = alpha）。直接指定 `.whl` 檔安裝時不用加 `--pre`。
+0.6.0a5 是預發布版（`a` = alpha）。直接指定 `.whl` 檔安裝時不用加 `--pre`。
 
 ---
 
@@ -154,7 +154,7 @@ python -m pip install "ntu_easy_llm[yaml] @ https://github.com/ChouYangEn0401/nt
 ntu_easy_llm -V
 ```
 
-印出 `0.6.0a4` 就對了。在 Python 裡確認：
+印出 `0.6.0a5` 就對了。在 Python 裡確認：
 
 ```bash
 python -c "import ntu_easy_llm; print(ntu_easy_llm.__version__)"
@@ -385,7 +385,7 @@ print(ask_chatgpt("用一句話介紹 Python"))
 | 看到 | 原因 | 怎麼辦 |
 |---|---|---|
 | `ERROR: Package 'ntu-easy-llm' requires a different Python: 3.x.x not in '>=3.11'` | Python 太舊 | 裝 3.11 以上，用新的 Python 重建虛擬環境（[第 3 節](#3-建立虛擬環境)） |
-| `ERROR: xxx.whl is not a valid wheel filename.` | `.whl` 被改過檔名（例如瀏覽器加了 `(1)`） | 改回 `ntu_easy_llm-0.6.0a4-py3-none-any.whl` |
+| `ERROR: xxx.whl is not a valid wheel filename.` | `.whl` 被改過檔名（例如瀏覽器加了 `(1)`） | 改回 `ntu_easy_llm-0.6.0a5-py3-none-any.whl` |
 | `WARNING: Requirement '...whl' looks like a filename, but the file does not exist` | 終端機不在 `.whl` 所在的資料夾，或檔名打錯 | `cd` 到那個資料夾，或寫完整路徑 |
 | `Could not find a version that satisfies the requirement openai>=2.0.0`（或其他相依套件） | 連不到 PyPI（沒網路、公司 proxy） | 確認網路；公司網路請照公司規定設定 pip 的 proxy |
 | 裝 `[llop]`、訂閱 extras 時連 `github.com` 失敗 | 這些 extras 從 GitHub Release 下載 | 確認連得到 GitHub；用不到就不要加那個 extras |
@@ -400,7 +400,7 @@ print(ask_chatgpt("用一句話介紹 Python"))
 | `ModuleNotFoundError: No module named 'ntu_easy_llm'` | 執行程式的不是裝了套件的那個 Python（例如編輯器選了別的直譯器） | 啟用虛擬環境再跑；編輯器裡把直譯器選成 `.venv` 裡的 Python |
 | `config error: cannot read config file profiles.json: No such file or directory` | 不在設定檔所在的資料夾 | `cd` 過去，或 `--config` 寫完整路徑 |
 | `config error: config is not valid JSON: ...` | 設定檔少了逗號、引號或括號 | 重新整份貼一次範本；JSON 每一組之間要逗號，最後一組後面不能有 |
-| `config error: YAML configs need PyYAML: pip install 'ntu_easy_llm[yaml]'` | 用 `.yaml` 設定檔但沒裝 `[yaml]` | `python -m pip install ".\ntu_easy_llm-0.6.0a4-py3-none-any.whl[yaml]"`，或改用 `.json` |
+| `config error: YAML configs need PyYAML: pip install 'ntu_easy_llm[yaml]'` | 用 `.yaml` 設定檔但沒裝 `[yaml]` | `python -m pip install ".\ntu_easy_llm-0.6.0a5-py3-none-any.whl[yaml]"`，或改用 `.json` |
 | `config error: no profile named 'xxx'` | `--profile` 的名字設定檔裡沒有 | 打設定檔裡真的有的名字（`ps.names()` 可以列出來） |
 | `config error: profiles.xxx.api_key: a config may not contain the key itself — ...` | 把金鑰寫進設定檔 | 刪掉，改寫 `"api_key_env": "環境變數名"` |
 | `config error: ...: this value looks like a key; ...` | 某個值長得像金鑰（例如網址裡夾了 key） | 金鑰一律放環境變數 |
@@ -442,7 +442,7 @@ python -m pip install --upgrade .\ntu_easy_llm-<新版本>-py3-none-any.whl
 **同一版重裝**（例如檔案壞了）：
 
 ```powershell
-python -m pip install --force-reinstall --no-deps .\ntu_easy_llm-0.6.0a4-py3-none-any.whl
+python -m pip install --force-reinstall --no-deps .\ntu_easy_llm-0.6.0a5-py3-none-any.whl
 ```
 
 `--no-deps` 只重裝這個套件，不動 `openai` 等相依套件。

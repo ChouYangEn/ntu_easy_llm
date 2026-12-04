@@ -9,6 +9,11 @@ GitHub：<https://github.com/ChouYangEn0401/ntu_easy_llm> · 下載（Releases�
 
 ## [Unreleased]
 
+## [0.6.0a5] - 2026-12-04
+
+### Changed
+- **`[llop]` extra now pins LLOP 0.4.0a3** (the GitHub release wheel by direct URL, as before). 0.4.0a3 adds the SDK's own error codes for a disabled key (`key_disabled`, 403) and a token limit (`tokens_limit_exceeded`, 429), and its messages no longer tell people to run the removed `enroll`. Nothing changes in the ntu_easy_llm profile (`"llop_profile": "<name>"`); the classification added in 0.6.0a4 stays.
+
 ## [0.6.0a4] - 2026-12-04
 
 ### Changed
