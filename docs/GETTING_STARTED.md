@@ -1,7 +1,7 @@
 # 從 .whl 開始：安裝、設定、第一次使用
 
-> **GitHub**：<https://github.com/ChouYangEn0401/ntu_easy_llm>
-> **下載（Releases）**：<https://github.com/ChouYangEn0401/ntu_easy_llm/releases>
+> **GitHub**：<https://github.com/ChouYangEn/ntu_easy_llm>
+> **下載（Releases）**：<https://github.com/ChouYangEn/ntu_easy_llm/releases>
 > 這份以 **0.6.0a5**（預發布版）為準。別的版本請把下面所有 `0.6.0a5` 換成你拿到的版本號。
 
 這份寫給**手上只有一個 `.whl` 檔、其他什麼都沒有**的人。照順序做完，你會：
@@ -11,7 +11,7 @@
 3. 知道設定檔（`profiles.json`）和 `.env` 各放什麼，換成真的模型；
 4. 看到錯誤訊息時知道是什麼意思；之後會升級、重裝、移除。
 
-各種來源（LM Studio、Ollama、LLOP、訂閱登入、備援）的逐步設定在 [新手設定教學（TUTORIAL.md）](TUTORIAL.md)；
+各種來源（LM Studio、Ollama、llmop、訂閱登入、備援）的逐步設定在 [新手設定教學（TUTORIAL.md）](TUTORIAL.md)；
 所有 API 的說明在 [README](../README.md)。
 
 ---
@@ -48,7 +48,7 @@
 
 ## 2. 取得 .whl 檔
 
-1. 打開 Releases 頁：<https://github.com/ChouYangEn0401/ntu_easy_llm/releases>
+1. 打開 Releases 頁：<https://github.com/ChouYangEn/ntu_easy_llm/releases>
 2. 找到你要的版本（例如 **ntu_easy_llm 0.6.0a5**），展開 **Assets**。
 3. 下載 `ntu_easy_llm-0.6.0a5-py3-none-any.whl`（`.tar.gz` 是原始碼包，一般人不用）。
 4. **不要改檔名**。pip 靠檔名認版本，改了會出現 `is not a valid wheel filename`。
@@ -56,7 +56,7 @@
 有裝 GitHub CLI（`gh`）的話，也可以用指令下載：
 
 ```bash
-gh release download ntu_easy_llm-0.6.0a5 -R ChouYangEn0401/ntu_easy_llm -p "*.whl"
+gh release download ntu_easy_llm-0.6.0a5 -R ChouYangEn/ntu_easy_llm -p "*.whl"
 ```
 
 > 也可以不先下載，直接把 Release 上的網址交給 pip，寫法見[第 4 節](#4-安裝)最後。
@@ -121,7 +121,7 @@ python -m pip install ".\ntu_easy_llm-0.6.0a5-py3-none-any.whl[yaml]"
 |---|---|---|
 | （不寫） | 只用本地伺服器（LM Studio、Ollama…）或 API 金鑰（OpenAI、Anthropic、Gemini） | — |
 | `yaml` | 設定檔想寫成 `.yaml` | PyYAML |
-| `llop` | 用 LLOP 來源（`remote/api_key/llop`） | LLOP 的 client SDK（從它的 GitHub Release 下載） |
+| `llop` | 用 llmop 來源（`remote/api_key/llop`） | llmop 的 client SDK（從它的 GitHub Release 下載） |
 | `claude-login`／`copilot`／`chatgpt` | 用訂閱登入來源（只能聊天、沒有工具） | 對應的登入套件（從各自的 GitHub Release 下載） |
 | `subscriptions` | 三種訂閱登入都要 | 上面三個登入套件 |
 | `dev` | 要跑這個專案自己的測試 | pytest、black、PyYAML |
@@ -131,7 +131,7 @@ python -m pip install ".\ntu_easy_llm-0.6.0a5-py3-none-any.whl[yaml]"
 ### 不先下載、直接從網址裝
 
 ```bash
-python -m pip install "ntu_easy_llm[yaml] @ https://github.com/ChouYangEn0401/ntu_easy_llm/releases/download/ntu_easy_llm-0.6.0a5/ntu_easy_llm-0.6.0a5-py3-none-any.whl"
+python -m pip install "ntu_easy_llm[yaml] @ https://github.com/ChouYangEn/ntu_easy_llm/releases/download/ntu_easy_llm-0.6.0a5/ntu_easy_llm-0.6.0a5-py3-none-any.whl"
 ```
 
 不要 extras 就把 `[yaml]` 拿掉。
@@ -175,7 +175,7 @@ local  本地（這台或區網的伺服器）
 remote  遠端服務
   remote/api_key  API 金鑰
     remote/api_key/openai  OpenAI  [可用]  [工具 ✓]
-    remote/api_key/llop  LLOP（本地模型發布服務）  [不可用: 要先安裝 ntu_easy_llm[llop]]  [工具：看伺服器與模型]
+    remote/api_key/llop  llmop（本地模型發布服務）  [不可用: 要先安裝 ntu_easy_llm[llop]]  [工具：看伺服器與模型]
 ```
 
 `[可用]` 只代表「這台裝了需要的東西」，不代表伺服器開著或金鑰正確。想看英文：`ntu_easy_llm catalog --locale en`。
@@ -308,9 +308,9 @@ print(llm.chat([{"role": "user", "content": "你好"}]).text)
 | 來源 | 設定檔的 `source` | 在哪裡看怎麼設 |
 |---|---|---|
 | LM Studio、Ollama、vLLM、llama.cpp | `local/lmstudio`、`local/ollama`、`local/vllm`、`local/llamacpp` | [TUTORIAL 步驟 6、7](TUTORIAL.md#步驟-6寫設定檔) |
-| LLOP | `remote/api_key/llop` | [TUTORIAL 步驟 9](TUTORIAL.md#步驟-9llop確認-llop-設定檔在) |
+| llmop | `remote/api_key/llop` | [TUTORIAL 步驟 9](TUTORIAL.md#步驟-9llmop確認-llmop-設定檔在) |
 | 訂閱登入（Claude、GitHub Copilot、ChatGPT） | `remote/subscription/claude` 等 | [TUTORIAL 步驟 10](TUTORIAL.md#步驟-10訂閱確認官方工具找得到)；**只能聊天、沒有工具**，使用前先看 [使用聲明](../README.md#訂閱登入來源的使用聲明) |
-| 好幾個來源排成備援 | `chains` | [TUTORIAL 步驟 12](TUTORIAL.md#步驟-12設定備援可選)、[README 備援路由](../README.md#備援路由waterfallllop-與訂閱來源06-預發布) |
+| 好幾個來源排成備援 | `chains` | [TUTORIAL 步驟 12](TUTORIAL.md#步驟-12設定備援可選)、[README 備援路由](../README.md#備援路由waterfallllmop-與訂閱來源06-預發布) |
 
 ---
 
@@ -429,7 +429,7 @@ print(ask_chatgpt("用一句話介紹 Python"))
 
 ## 11. 升級、重裝、移除
 
-**升級**：到 [Releases](https://github.com/ChouYangEn0401/ntu_easy_llm/releases) 下載新版的 `.whl`，在**同一個虛擬環境**裡：
+**升級**：到 [Releases](https://github.com/ChouYangEn/ntu_easy_llm/releases) 下載新版的 `.whl`，在**同一個虛擬環境**裡：
 
 ```powershell
 python -m pip install --upgrade .\ntu_easy_llm-<新版本>-py3-none-any.whl
@@ -462,9 +462,9 @@ python -m pip uninstall ntu-easy-llm
 
 ## 12. 接下來
 
-- [新手設定教學（TUTORIAL.md）](TUTORIAL.md)：LM Studio、Ollama、LLOP、訂閱登入、備援，一步一步。
+- [新手設定教學（TUTORIAL.md）](TUTORIAL.md)：LM Studio、Ollama、llmop、訂閱登入、備援，一步一步。
 - [README](../README.md)：所有 API、Agent API（工具呼叫）、備援路由、舊版函式的完整範例。
 - [CHANGELOG](../CHANGELOG.md)：每一版改了什麼。
 - [架構文件](design/20261123-v06-architecture.md)：設定檔格式、各家來源的差異與限制。
-- 問題回報：<https://github.com/ChouYangEn0401/ntu_easy_llm/issues>
-- 原始碼與所有版本：<https://github.com/ChouYangEn0401/ntu_easy_llm> · <https://github.com/ChouYangEn0401/ntu_easy_llm/releases>
+- 問題回報：<https://github.com/ChouYangEn/ntu_easy_llm/issues>
+- 原始碼與所有版本：<https://github.com/ChouYangEn/ntu_easy_llm> · <https://github.com/ChouYangEn/ntu_easy_llm/releases>

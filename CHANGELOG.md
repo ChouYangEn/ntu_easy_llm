@@ -5,9 +5,13 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
-GitHub：<https://github.com/ChouYangEn0401/ntu_easy_llm> · 下載（Releases）：<https://github.com/ChouYangEn0401/ntu_easy_llm/releases>
+GitHub：<https://github.com/ChouYangEn/ntu_easy_llm> · 下載（Releases）：<https://github.com/ChouYangEn/ntu_easy_llm/releases>
 
 ## [Unreleased]
+
+### Changed
+- **GitHub account renamed**: every repo URL, `gh -R` example and release-wheel URL in `pyproject.toml` (extras `llop`, `claude-login`, `copilot`, `chatgpt`, `subscriptions`), README, docs and tests now use the new account name `ChouYangEn`. The old name only works through GitHub's redirect, which stops working if someone registers it. The pinned versions are unchanged (`[llop]` still pins llmop 0.4.0a3). `tests/test_github_owner.py` keeps the old name out of tracked files.
+- Docs and the catalog's labels and help text now call the local-model relay project **llmop** (was "LLOP"). Identifiers are unchanged for compatibility: the source id `remote/api_key/llop`, the extra `llop`, the `llop_profile` field and the adapter module `adapters/llop.py`.
 
 ## [0.6.0a5] - 2026-12-04
 

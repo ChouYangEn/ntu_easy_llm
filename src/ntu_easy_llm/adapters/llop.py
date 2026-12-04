@@ -1,4 +1,4 @@
-"""LLOP adapter (``remote/api_key/llop``): a model shared through an LLOP server, via the LLOP SDK.
+"""llmop adapter (``remote/api_key/llop``): a model shared through an llmop server, via the llmop SDK.
 
 Needs the optional extra ``ntu_easy_llm[llop]`` (the ``llmop.sdk`` package).
 Importing this module does **not** import ``llmop``; the SDK is loaded the
@@ -9,14 +9,14 @@ Profile::
     {"source": "remote/api_key/llop", "llop_profile": "default", "model": "any",
      "options": {"transport": "auto", "max_tokens": 1024, "timeout": 600}}
 
-- ``llop_profile`` is the name of a profile set up with the LLOP SDK on this
-  machine. LLOP (v0.4+) has no user accounts: the service provider creates the
+- ``llop_profile`` is the name of a profile set up with the llmop SDK on this
+  machine. llmop (v0.4+) has no user accounts: the service provider creates the
   API key on its admin page and hands over "API link + key". Encrypted:
   ``llmop client prepare`` (prints a public key for the provider) then
   ``llmop client add``; plain: ``llmop client add-plain``. The API key, signing
   key and pinned server keys all live in the SDK's own profile files — never
   in the ntu_easy_llm config.
-- ``model``: ``""`` / ``"any"`` lets the server pick (LLOP serves one model per
+- ``model``: ``""`` / ``"any"`` lets the server pick (llmop serves one model per
   worker).
 - ``transport``: ``auto`` (the SDK profile decides), ``e2e`` or ``plain``.
 - ``timeout`` is passed as the SDK's overall ``deadline``.
@@ -25,7 +25,7 @@ Errors: ``SdkError.kind_hint`` → :class:`~ntu_easy_llm.errors.ErrorKind`.
 ``link_changed`` is raised as ``LINK_CHANGED`` straight away (no retry, no
 link discovery): the user gets a new link from the provider and runs
 ``llmop client set-link``. ``trust`` stays ``TRUST`` — never a fallback trigger.
-A few LLOP server codes decide the kind on their own (``_CODE_KIND``):
+A few llmop server codes decide the kind on their own (``_CODE_KIND``):
 ``tokens_limit_exceeded`` / ``rate_limit_exceeded`` (429, per-key limits with
 ``Retry-After``) are ``RATE_LIMITED``; ``key_disabled`` (403, the provider
 paused the key) is ``AUTH_INVALID``.
@@ -63,7 +63,7 @@ _HINT_KIND: dict[str, ErrorKind] = {
     "unknown": ErrorKind.UNKNOWN,
 }
 _OVERLOADED_CODES = frozenset({"queue_full", "gateway_busy"})
-#: LLOP server codes that decide the kind whatever the hint says (the v0.4 SDK
+#: llmop server codes that decide the kind whatever the hint says (the v0.4 SDK
 #: has no entry for them and falls back to the HTTP status: 403 → bad_request).
 _CODE_KIND: dict[str, ErrorKind] = {
     "tokens_limit_exceeded": ErrorKind.RATE_LIMITED,   # 429: input/output tokens per window; Retry-After
@@ -143,7 +143,7 @@ def _reply(data: Any) -> ChatReply:
 
 
 class LlopAdapter:
-    """Adapter for one LLOP SDK profile. ``client`` (an ``llmop.sdk.Client``) can be injected for tests."""
+    """Adapter for one llmop SDK profile. ``client`` (an ``llmop.sdk.Client``) can be injected for tests."""
 
     def __init__(self, profile: Profile, *, client: Any = None, sdk: Any = None, http: Any = None):
         self.profile = profile
@@ -198,7 +198,7 @@ class LlopAdapter:
 
     # -- Adapter ---------------------------------------------------------------
     def capabilities(self) -> Capabilities:
-        # tools / vision depend on the model the server runs; LLOP has no streaming
+        # tools / vision depend on the model the server runs; llmop has no streaming
         return Capabilities(tools=None, vision=None, stop=True, stream=False, usage=True)
 
     def chat(self, messages, tools=None, *, max_tokens=None, temperature=None, stop=(), timeout=None,

@@ -1,4 +1,4 @@
-"""pyproject optional extras: the login packages and LLOP come from GitHub release wheels by URL (no network)."""
+"""pyproject optional extras: the login packages and llmop come from GitHub release wheels by URL (no network)."""
 from __future__ import annotations
 
 import re
@@ -20,7 +20,7 @@ LOGINS = {
     "chatgpt": ("chatgpt-login", "ChatGPTLogin", "v0.2.0", "0.2.0"),
 }
 URL_REQ = re.compile(r"^(?P<name>[A-Za-z0-9._-]+)(\[[a-z0-9,_-]+\])? @ (?P<url>\S+)$")
-WHEEL_URL = re.compile(r"^https://github\.com/ChouYangEn0401/(?P<repo>[A-Za-z0-9_.-]+)/releases/download/"
+WHEEL_URL = re.compile(r"^https://github\.com/ChouYangEn/(?P<repo>[A-Za-z0-9_.-]+)/releases/download/"
                        r"(?P<tag>[^/]+)/(?P<file>(?P<dist>[A-Za-z0-9_]+)-(?P<ver>[^-]+)-py3-none-any\.whl)$")
 
 
