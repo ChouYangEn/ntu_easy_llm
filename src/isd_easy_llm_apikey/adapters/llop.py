@@ -1,8 +1,13 @@
 """llmop adapter (``remote/api_key/llop``): a model shared through an llmop server, via the llmop SDK.
 
-Needs the optional extra ``isd_easy_llm_apikey[llop]`` (the ``llmop.sdk`` package).
+Needs the llmop SDK (the ``llmop.sdk`` package), installed by hand from the wheel on the llmop
+GitHub release page (``pip install "<wheel URL>[sdk]"`` or ``pip install -e "<llmop checkout>[sdk]"``).
+There is no ``[llop]`` extra any more (0.7.0a1): extras cannot point at a direct URL on PyPI.
 Importing this module does **not** import ``llmop``; the SDK is loaded the
-first time an adapter is built, so a machine without the extra is unaffected.
+first time an adapter is built, so a machine without the SDK is unaffected.
+
+Transitional: this adapter is meant to move into llmop itself, registered through the
+``isd_easy_llm_apikey.adapters`` entry point group; until then it stays here.
 
 Profile::
 
@@ -47,7 +52,8 @@ from .base import Capabilities, ModelInfo, ProbeResult
 
 __all__ = ["LlopAdapter", "from_profile", "kind_from_hint", "INSTALL_HINT"]
 
-INSTALL_HINT = "要先安裝 isd_easy_llm_apikey[llop] / install isd_easy_llm_apikey[llop] first"
+INSTALL_HINT = ("要先安裝 llmop 的 SDK（從 llmop 的 GitHub release 手動安裝 wheel）/ "
+                "install the llmop SDK first (its wheel from the llmop GitHub release)")
 
 #: SdkError.kind_hint → ErrorKind
 _HINT_KIND: dict[str, ErrorKind] = {

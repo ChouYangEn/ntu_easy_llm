@@ -108,11 +108,12 @@ def test_without_extra_check_says_install(monkeypatch):
     real = importlib.util.find_spec
     monkeypatch.setattr(importlib.util, "find_spec", lambda n, *a: None if n == "llmop" else real(n, *a))
     ok, reason = adapter_status("remote/api_key/llop")
-    assert not ok and "isd_easy_llm_apikey[llop]" in reason
+    assert not ok and "llmop SDK" in reason and "[llop]" not in reason
     with pytest.raises(AdapterNotFound) as ei:
         get_adapter(llop_profile())
-    assert "isd_easy_llm_apikey[llop]" in str(ei.value)
-    assert "isd_easy_llm_apikey[llop]" in find("remote/api_key/llop").unavailable_reason
+    assert "llmop SDK" in str(ei.value)
+    assert "llmop 的 SDK" in find("remote/api_key/llop").unavailable_reason
+    assert "[llop]" not in find("remote/api_key/llop").unavailable_reason
 
 
 def test_with_sdk_source_is_available(fake_sdk):

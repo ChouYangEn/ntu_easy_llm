@@ -31,7 +31,13 @@ Built-in adapters are listed in ``_BUILTIN`` (``source -> "module:factory"``,
 imported on first use). Third-party packages register through the entry point
 group ``isd_easy_llm_apikey.adapters``; the entry point *name* is the source path with
 ``/`` or ``.`` as separator (``remote.api_key.example``), the *value* the
-factory. Code can also call :func:`register_adapter`.
+factory. The group from before the 0.7 rename, ``ntu_easy_llm.adapters``, is
+still read (the new group wins when both name the same source). Code can also
+call :func:`register_adapter`.
+
+The ``remote/subscription/*`` sources are not built in (since 0.7): the separate
+package ``isd_easy_llm_subscription`` registers them through the entry point group,
+so this package never imports a login package.
 
 A factory is ``factory(profile, *, http=None, resolve_secret) -> Adapter``. It
 may carry an optional attribute ``check`` — a zero-argument callable returning
@@ -52,11 +58,13 @@ from ..types import Message
 
 __all__ = [
     "Adapter", "Capabilities", "ModelInfo", "ProbeResult",
-    "AdapterFactory", "ENTRY_POINT_GROUP",
+    "AdapterFactory", "ENTRY_POINT_GROUP", "LEGACY_ENTRY_POINT_GROUPS",
     "register_adapter", "unregister_adapter", "get_adapter", "adapter_status", "registered_sources",
 ]
 
 ENTRY_POINT_GROUP = "isd_easy_llm_apikey.adapters"
+#: entry point groups from before the 0.7 rename, still read (after the new group, which wins)
+LEGACY_ENTRY_POINT_GROUPS: tuple[str, ...] = ("ntu_easy_llm.adapters",)
 
 
 @dataclass(frozen=True)
@@ -117,9 +125,6 @@ AdapterFactory = Callable[..., Adapter]
 # source path -> "module:attribute" (imported on first use)
 _BUILTIN: dict[str, str] = {
     "remote/api_key/llop": "isd_easy_llm_apikey.adapters.llop:from_profile",
-    "remote/subscription/claude": "isd_easy_llm_apikey.adapters.subscription:claude",
-    "remote/subscription/github_copilot": "isd_easy_llm_apikey.adapters.subscription:github_copilot",
-    "remote/subscription/chatgpt": "isd_easy_llm_apikey.adapters.subscription:chatgpt",
 
     "local/fake": "isd_easy_llm_apikey.adapters.fake:from_profile",
 }
@@ -153,8 +158,9 @@ def _entry_points() -> dict[str, Any]:
             found: dict[str, Any] = {}
             try:
                 from importlib.metadata import entry_points
-                for ep in entry_points(group=ENTRY_POINT_GROUP):
-                    found.setdefault(_norm(ep.name), ep)
+                for group in (ENTRY_POINT_GROUP, *LEGACY_ENTRY_POINT_GROUPS):   # new group first: it wins
+                    for ep in entry_points(group=group):
+                        found.setdefault(_norm(ep.name), ep)
             except Exception:  # noqa: BLE001 — a broken plugin listing must not break the core
                 found = {}
             _ENTRY_POINTS = found

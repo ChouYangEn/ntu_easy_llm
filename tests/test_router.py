@@ -262,5 +262,6 @@ def test_router_rejects_bad_members():
 def test_import_router_loads_no_sdk():
     code = ("import sys, isd_easy_llm_apikey, isd_easy_llm_apikey.router; "
             "bad = {'openai','anthropic','google.genai','llmop','claude_subscription',"
-            "'github_copilot_login','chatgpt_login'} & set(sys.modules); assert not bad, bad")
+            "'github_copilot_login','chatgpt_login','isd_easy_llm_subscription'} & set(sys.modules); "
+            "assert not bad, bad")
     subprocess.run([sys.executable, "-c", code], check=True)

@@ -19,7 +19,12 @@ reason when not), so a UI can grey a choice out instead of hiding it.
 ``False`` never (the subscription sources are chat only), ``None`` it depends
 on the server and model.
 
-Building the catalog never imports a provider SDK or an optional extra.
+The three ``remote/subscription/*`` leaves are always in the tree; they become available
+when some package registers an adapter for them (``isd_easy_llm_subscription`` does, through
+the ``isd_easy_llm_apikey.adapters`` entry point group). This package does not import or
+depend on any login package.
+
+Building the catalog never imports a provider SDK or an optional package.
 """
 from __future__ import annotations
 
@@ -66,7 +71,7 @@ class SourceNode:
     available: bool = True
     unavailable_reason: str = ""
     description: str = ""
-    extra: str = ""                   # pip extra this source needs, e.g. "llop"
+    extra: str = ""                   # pip extra this source needs ("" for every built-in source since 0.7)
     tools: bool | None = None         # tool calling (MCP): True / False (chat only) / None (depends on the model)
 
     @property
@@ -133,7 +138,8 @@ _T: dict[str, dict[str, str]] = {
         "d.transport": "傳輸方式", "d.transport.help": "auto＝有簽章金鑰與釘選就加密，否則明文",
         "d.tools.help": "留空＝自動（看伺服器與模型）",
         "na.adapter": "這個版本還沒有這個來源的 adapter",
-        "na.extra": "要先安裝 isd_easy_llm_apikey[{extra}]",
+        "na.llmop": "要先安裝 llmop 的 SDK（從 llmop 的 GitHub release 手動安裝 wheel）",
+        "na.subscription": "要先安裝 isd_easy_llm_subscription（它會自己登記這個來源）",
         "na.none": "目前沒有可用的服務",
     },
     "en": {
@@ -163,7 +169,8 @@ _T: dict[str, dict[str, str]] = {
         "d.transport": "Transport", "d.transport.help": "auto = encrypted when a signing key and pin exist, else plain",
         "d.tools.help": "empty = automatic (depends on server and model)",
         "na.adapter": "no adapter for this source in this version",
-        "na.extra": "install isd_easy_llm_apikey[{extra}] first",
+        "na.llmop": "install the llmop SDK first (its wheel from the llmop GitHub release)",
+        "na.subscription": "install isd_easy_llm_subscription first (it registers this source itself)",
         "na.none": "nothing available yet",
     },
 }
@@ -178,11 +185,10 @@ _LOCAL_URLS = {
 }
 _API_KEY = ("openai", "anthropic", "gemini", "openai_compatible", "llop")
 _SUBSCRIPTION = ("claude", "github_copilot", "chatgpt")
-# subscription provider -> pip extra (same as adapters.subscription.EXTRAS; a test keeps them in step).
-# Shown only: whether the source is usable is the adapter's own check (its reason names the extra), so an
-# adapter registered for the same path by someone else is not blocked by a missing login package.
-_SUBSCRIPTION_EXTRA = {"claude": "claude-login", "github_copilot": "copilot", "chatgpt": "chatgpt"}
-_EXTRA_MODULE = {"llop": "llmop"}       # pip extra -> top-level module it installs
+# The subscription adapters are not part of this package: isd_easy_llm_subscription registers them
+# (entry point group isd_easy_llm_apikey.adapters). Without a registered adapter the leaf says so.
+# source path -> (top-level module the source needs, reason key when it is missing)
+_NEEDS_MODULE = {"remote/api_key/llop": ("llmop", "na.llmop")}
 # sources that always support tool calling; subscription sources never do; the rest depend on the model
 _TOOLS_YES = ("remote/api_key/openai", "remote/api_key/anthropic", "remote/api_key/gemini")
 
@@ -198,12 +204,14 @@ def _t(locale: str, key: str, **kw: Any) -> str:
 
 
 def _availability(path: str, extra: str, locale: str) -> tuple[bool, str]:
-    if extra in _EXTRA_MODULE:
-        module = _EXTRA_MODULE.get(extra, extra)
+    if path in _NEEDS_MODULE:
+        module, key = _NEEDS_MODULE[path]
         if importlib.util.find_spec(module) is None:     # top-level find_spec does not import the module
-            return False, _t(locale, "na.extra", extra=extra)
+            return False, _t(locale, key)
     from .adapters.base import adapter_status, registered_sources
     if path not in registered_sources():
+        if path.startswith("remote/subscription/"):
+            return False, _t(locale, "na.subscription")
         return False, _t(locale, "na.adapter")
     ok, reason = adapter_status(path)
     return ok, reason
@@ -269,7 +277,7 @@ def catalog(*, locale: str = "zh-TW") -> SourceNode:
                                                  label=_t(locale, "f.llop_profile"),
                                                  help=_t(locale, "f.llop_profile.help")),
                                        _model(locale, required=False, default="any")),
-                                      _details(locale, local=False, transport=True), extra="llop"))
+                                      _details(locale, local=False, transport=True)))
             continue
         fields = (_secret(locale, required=True), _model(locale))
         if p == "openai_compatible":
@@ -278,8 +286,7 @@ def catalog(*, locale: str = "zh-TW") -> SourceNode:
 
     sub_children = [
         replace(_leaf(f"remote/subscription/{p}", locale, (_model(locale, required=False),),
-                      _details(locale, local=False, subscription=True, effort=p in ("claude", "chatgpt")),
-                      extra=_SUBSCRIPTION_EXTRA[p]),
+                      _details(locale, local=False, subscription=True, effort=p in ("claude", "chatgpt"))),
                 description=_t(locale, "desc.subscription"))
         for p in _SUBSCRIPTION
     ]
@@ -301,7 +308,7 @@ def leaves(*, locale: str = "zh-TW") -> list[SourceNode]:
 
 
 def list_llop_profiles() -> list[str]:
-    """Names of the llmop SDK profiles set up on this machine; ``[]`` without the ``llop`` extra.
+    """Names of the llmop SDK profiles set up on this machine; ``[]`` without the llmop SDK.
 
     Imports the llmop SDK only when it is installed.
     """

@@ -181,9 +181,10 @@ def test_catalog_tree_shape():
 def test_catalog_availability_and_llop_extra(monkeypatch):
     llop = find("remote/api_key/llop", locale="en")
     import importlib.util
-    assert llop.extra == "llop" and llop.available == (importlib.util.find_spec("llmop") is not None)
+    # 0.7: no [llop] extra any more; the llmop SDK is installed by hand
+    assert llop.extra == "" and llop.available == (importlib.util.find_spec("llmop") is not None)
     if importlib.util.find_spec("llmop") is None:
-        assert "isd_easy_llm_apikey[llop]" in llop.unavailable_reason
+        assert "llmop SDK" in llop.unavailable_reason and "[llop]" not in llop.unavailable_reason
         assert list_llop_profiles() == []
     for path in ("local/ollama", "local/lmstudio", "local/vllm", "local/llamacpp", "local/openai_compatible",
                  "remote/api_key/openai", "remote/api_key/anthropic", "remote/api_key/gemini",
@@ -192,6 +193,22 @@ def test_catalog_availability_and_llop_extra(monkeypatch):
     assert adapter_status("remote/api_key/example") == (False, "no adapter for this source in this version")
     assert catalog(locale="en").find("local").label.startswith("Local")
     assert find("nope") is None
+
+
+def test_subscription_leaves_without_a_registered_adapter(monkeypatch):
+    """0.7: the subscription adapters live in isd_easy_llm_subscription; without it the leaves say so."""
+    from isd_easy_llm_apikey.adapters import base
+    monkeypatch.setattr(base, "_ENTRY_POINTS", {})          # as if no package registered anything
+    for locale, words in (("zh-TW", "要先安裝 isd_easy_llm_subscription"), ("en", "install isd_easy_llm_subscription")):
+        for p in ("claude", "github_copilot", "chatgpt"):
+            node = find(f"remote/subscription/{p}", locale=locale)
+            assert node is not None and node.available is False, p
+            assert "isd_easy_llm_subscription" in node.unavailable_reason and words in node.unavailable_reason
+            assert node.extra == "" and node.tools is False
+    sub = find("remote/subscription")
+    assert [c.path for c in sub.children] == ["remote/subscription/claude", "remote/subscription/github_copilot",
+                                              "remote/subscription/chatgpt"]
+    assert sub.available is False
 
 
 # --------------------------------------------------------------------------- #

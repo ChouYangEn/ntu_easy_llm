@@ -50,30 +50,9 @@ dev = [
 yaml = [
     "PyYAML>=6.0",
 ]
-# remote/api_key/llop source (the llmop client SDK). llmop is not on PyPI: the official GitHub release wheel by
-# direct URL, never a bare name (someone could register that name on PyPI). A checkout works too:
-# `pip install -e <llmop checkout>[sdk]` before installing this extra.
-llop = [
-    "localllm-outsider-provider[sdk] @ https://github.com/ChouYangEn/LocalLLMOutsiderProvider/releases/download/v0.4.0a3/localllm_outsider_provider-0.4.0a3-py3-none-any.whl",
-]
-# remote/subscription/* sources: the login packages are separate projects (each wraps an official CLI and keeps
-# its own MCP / agent features); this library only calls their ask(), text in and out, no tools. Not on PyPI:
-# the official GitHub release wheels by direct URL, never a bare name.
-claude-login = [
-    "claude-subscription @ https://github.com/ChouYangEn/ClaudeLogin/releases/download/v0.5.1/claude_subscription-0.5.1-py3-none-any.whl",
-]
-copilot = [
-    "github-copilot-login @ https://github.com/ChouYangEn/GithubCopilotLogin/releases/download/v0.2.0/github_copilot_login-0.2.0-py3-none-any.whl",
-]
-chatgpt = [
-    "chatgpt-login @ https://github.com/ChouYangEn/ChatGPTLogin/releases/download/v0.2.0/chatgpt_login-0.2.0-py3-none-any.whl",
-]
-# all three subscription login packages
-subscriptions = [
-    "claude-subscription @ https://github.com/ChouYangEn/ClaudeLogin/releases/download/v0.5.1/claude_subscription-0.5.1-py3-none-any.whl",
-    "github-copilot-login @ https://github.com/ChouYangEn/GithubCopilotLogin/releases/download/v0.2.0/github_copilot_login-0.2.0-py3-none-any.whl",
-    "chatgpt-login @ https://github.com/ChouYangEn/ChatGPTLogin/releases/download/v0.2.0/chatgpt_login-0.2.0-py3-none-any.whl",
-]
+# No other extras: the subscription sources (remote/subscription/*) come from the separate package
+# isd_easy_llm_subscription, which registers itself through the "isd_easy_llm_apikey.adapters" entry point
+# group; the llmop SDK (remote/api_key/llop) is installed by hand from its GitHub release wheel.
 
 [project.scripts]
 # 搭配 cli 指令使用 顯示版本；ntu_easy_llm 是改名前的舊指令名，保留相容
