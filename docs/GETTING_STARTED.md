@@ -4,9 +4,16 @@
 > **下載（Releases）**：<https://github.com/ChouYangEn/ntu_easy_llm/releases>
 > 這份以 **0.6.0a5**（預發布版）為準。別的版本請把下面所有 `0.6.0a5` 換成你拿到的版本號。
 
+> **0.7.0a1 改名**：套件從 `ntu_easy_llm` 改名為 `isd_easy_llm_apikey`（pip 名 `isd-easy-llm-apikey`，指令 `isd_easy_llm_apikey`）；
+> 舊的 import 名與指令 `ntu_easy_llm` 還能用，但會出 `DeprecationWarning`。GitHub repo 還沒改名，網址照舊。
+> 0.7 還沒有 release wheel：在那之前，release 頁上的 wheel 都是舊名 `ntu_easy_llm-0.6.x`（裝起來是 0.6，指令叫 `ntu_easy_llm`）；
+> 要用 0.7 請從原始碼裝（`git clone` 後 `python -m pip install -e ".[yaml]"`）。
+> 0.7 拿掉了 `llop`、`claude-login`、`copilot`、`chatgpt`、`subscriptions` 這五個 extras：訂閱登入來源改成另外安裝
+> `isd_easy_llm_subscription`（裝了它會自己登記三個 `remote/subscription/*` 來源，設定檔不用改）；llmop 改成自己手動裝 llmop 的 SDK wheel。
+
 這份寫給**手上只有一個 `.whl` 檔、其他什麼都沒有**的人。照順序做完，你會：
 
-1. 把 `ntu_easy_llm` 裝進一個乾淨的 Python 虛擬環境；
+1. 把 `isd_easy_llm_apikey` 裝進一個乾淨的 Python 虛擬環境；
 2. 不用任何金鑰、不連網，先跑通第一個範例，確認安裝沒問題；
 3. 知道設定檔（`profiles.json`）和 `.env` 各放什麼，換成真的模型；
 4. 看到錯誤訊息時知道是什麼意思；之後會升級、重裝、移除。
@@ -49,7 +56,7 @@
 ## 2. 取得 .whl 檔
 
 1. 打開 Releases 頁：<https://github.com/ChouYangEn/ntu_easy_llm/releases>
-2. 找到你要的版本（例如 **ntu_easy_llm 0.6.0a5**），展開 **Assets**。
+2. 找到你要的版本（例如 **ntu_easy_llm 0.6.0a5**，改名前的舊名），展開 **Assets**。
 3. 下載 `ntu_easy_llm-0.6.0a5-py3-none-any.whl`（`.tar.gz` 是原始碼包，一般人不用）。
 4. **不要改檔名**。pip 靠檔名認版本，改了會出現 `is not a valid wheel filename`。
 
@@ -121,9 +128,9 @@ python -m pip install ".\ntu_easy_llm-0.6.0a5-py3-none-any.whl[yaml]"
 |---|---|---|
 | （不寫） | 只用本地伺服器（LM Studio、Ollama…）或 API 金鑰（OpenAI、Anthropic、Gemini） | — |
 | `yaml` | 設定檔想寫成 `.yaml` | PyYAML |
-| `llop` | 用 llmop 來源（`remote/api_key/llop`） | llmop 的 client SDK（從它的 GitHub Release 下載） |
-| `claude-login`／`copilot`／`chatgpt` | 用訂閱登入來源（只能聊天、沒有工具） | 對應的登入套件（從各自的 GitHub Release 下載） |
-| `subscriptions` | 三種訂閱登入都要 | 上面三個登入套件 |
+| `llop` | 用 llmop 來源（`remote/api_key/llop`）。**0.7 已移除**：改成自己裝 llmop 的 SDK wheel | llmop 的 client SDK（從它的 GitHub Release 下載） |
+| `claude-login`／`copilot`／`chatgpt` | 用訂閱登入來源（只能聊天、沒有工具）。**0.7 已移除**：改裝 `isd_easy_llm_subscription` | 對應的登入套件（從各自的 GitHub Release 下載） |
+| `subscriptions` | 三種訂閱登入都要。**0.7 已移除**：改裝 `isd_easy_llm_subscription` | 上面三個登入套件 |
 | `dev` | 要跑這個專案自己的測試 | pytest、black、PyYAML |
 
 > `llop` 與訂閱登入的套件不在 PyPI 上，extras 用 GitHub Release 的網址釘住版本。**不要自己 `pip install` 同名套件**（PyPI 上同名的可能是別人的）。訂閱登入另外要在這台電腦裝好並登入官方 CLI，見 [TUTORIAL 步驟 10](TUTORIAL.md#步驟-10訂閱確認官方工具找得到)。
@@ -140,9 +147,9 @@ python -m pip install "ntu_easy_llm[yaml] @ https://github.com/ChouYangEn/ntu_ea
 
 | 用在哪 | 寫法 |
 |---|---|
-| pip（安裝、移除、`pip show`） | `ntu-easy-llm`（寫 `ntu_easy_llm` pip 也認得） |
-| Python 的 `import` | `ntu_easy_llm` |
-| 命令列指令 | `ntu_easy_llm`（也可以 `python -m ntu_easy_llm.cli`） |
+| pip（安裝、移除、`pip show`） | `isd-easy-llm-apikey`（寫 `isd_easy_llm_apikey` pip 也認得） |
+| Python 的 `import` | `isd_easy_llm_apikey` |
+| 命令列指令 | `isd_easy_llm_apikey`（也可以 `python -m isd_easy_llm_apikey.cli`） |
 
 0.6.0a5 是預發布版（`a` = alpha）。直接指定 `.whl` 檔安裝時不用加 `--pre`。
 
@@ -151,19 +158,19 @@ python -m pip install "ntu_easy_llm[yaml] @ https://github.com/ChouYangEn/ntu_ea
 ## 5. 確認裝好了
 
 ```bash
-ntu_easy_llm -V
+isd_easy_llm_apikey -V
 ```
 
 印出 `0.6.0a5` 就對了。在 Python 裡確認：
 
 ```bash
-python -c "import ntu_easy_llm; print(ntu_easy_llm.__version__)"
+python -c "import isd_easy_llm_apikey; print(isd_easy_llm_apikey.__version__)"
 ```
 
 再看看這台電腦能用哪些來源（不連網、不花錢）：
 
 ```bash
-ntu_easy_llm catalog
+isd_easy_llm_apikey catalog
 ```
 
 會印出一棵樹，每行一個來源，後面寫 `[可用]` 或 `[不可用: 原因]`，最後是能不能用工具（MCP）。節錄：
@@ -175,10 +182,10 @@ local  本地（這台或區網的伺服器）
 remote  遠端服務
   remote/api_key  API 金鑰
     remote/api_key/openai  OpenAI  [可用]  [工具 ✓]
-    remote/api_key/llop  llmop（本地模型發布服務）  [不可用: 要先安裝 ntu_easy_llm[llop]]  [工具：看伺服器與模型]
+    remote/api_key/llop  llmop（本地模型發布服務）  [不可用: 要先安裝 llmop 的 SDK（從 llmop 的 GitHub release 手動安裝 wheel）]  [工具：看伺服器與模型]
 ```
 
-`[可用]` 只代表「這台裝了需要的東西」，不代表伺服器開著或金鑰正確。想看英文：`ntu_easy_llm catalog --locale en`。
+`[可用]` 只代表「這台裝了需要的東西」，不代表伺服器開著或金鑰正確。想看英文：`isd_easy_llm_apikey catalog --locale en`。
 
 ---
 
@@ -206,19 +213,19 @@ remote  遠端服務
 **用命令列問一句：**
 
 ```bash
-ntu_easy_llm chat --config profiles.json "你好"
+isd_easy_llm_apikey chat --config profiles.json "你好"
 ```
 
 ```text
 你好！我是練習用的假模型，安裝成功了。
 ```
 
-沒寫 `--profile` 時用設定檔裡的 `default`。也可以試 `ntu_easy_llm probe --config profiles.json`（印 `ok (0.00s); 1 model(s) listed`）和 `ntu_easy_llm models --config profiles.json`（印 `demo-model`）。
+沒寫 `--profile` 時用設定檔裡的 `default`。也可以試 `isd_easy_llm_apikey probe --config profiles.json`（印 `ok (0.00s); 1 model(s) listed`）和 `isd_easy_llm_apikey models --config profiles.json`（印 `demo-model`）。
 
 **用 Python 問一句：** 建 `hello.py`：
 
 ```python
-from ntu_easy_llm import load_profiles
+from isd_easy_llm_apikey import load_profiles
 
 ps = load_profiles("profiles.json")        # 讀設定檔（.json；裝了 [yaml] 也可以讀 .yaml）
 print(ps.names())                          # 設定檔裡的 profile 名字
@@ -273,8 +280,8 @@ stop Usage(input_tokens=4, output_tokens=4)
 3. 確認連得上，再問一句：
 
    ```bash
-   ntu_easy_llm probe --config profiles.json --profile openai
-   ntu_easy_llm chat  --config profiles.json --profile openai "用一句話介紹你自己"
+   isd_easy_llm_apikey probe --config profiles.json --profile openai
+   isd_easy_llm_apikey chat  --config profiles.json --profile openai "用一句話介紹你自己"
    ```
 
    `probe` 只列模型、確認金鑰能用，不花 token；`probe --send` 和 `chat` 會真的送出、會用掉一點額度。`chat` 加 `--stream` 可以邊收邊印。
@@ -296,12 +303,12 @@ MY_OPENAI_KEY=sk-xxxx
 from dotenv import load_dotenv
 load_dotenv()                                   # 讀目前資料夾（或上層）的 .env
 
-from ntu_easy_llm import load_profiles
+from isd_easy_llm_apikey import load_profiles
 llm = load_profiles("profiles.json").adapter("openai")
 print(llm.chat([{"role": "user", "content": "你好"}]).text)
 ```
 
-> `ntu_easy_llm` 命令列**不讀 `.env`**；用命令列時請照 7.1 第 2 步設環境變數。
+> `isd_easy_llm_apikey` 命令列**不讀 `.env`**；用命令列時請照 7.1 第 2 步設環境變數。
 
 ### 7.3 其他來源
 
@@ -331,8 +338,8 @@ print(llm.chat([{"role": "user", "content": "你好"}]).text)
 
 | 欄位 | 說明 |
 |---|---|
-| `source` | **必填**。來源路徑，`ntu_easy_llm catalog` 每行最前面那串，例如 `local/ollama`、`remote/api_key/openai` |
-| `model` | 模型名稱。本地伺服器可以先用 `ntu_easy_llm models` 查 |
+| `source` | **必填**。來源路徑，`isd_easy_llm_apikey catalog` 每行最前面那串，例如 `local/ollama`、`remote/api_key/openai` |
+| `model` | 模型名稱。本地伺服器可以先用 `isd_easy_llm_apikey models` 查 |
 | `base_url` 或 `base_url_env` | 伺服器網址（本地伺服器、相容服務）；`base_url_env` 是「從這個環境變數讀網址」。網址裡不可以夾帶帳密或金鑰 |
 | `api_key_env` 或 `secret` | 金鑰在哪裡：`api_key_env: "環境變數名"`；或 `secret: "env:環境變數名"`。其他寫法（例如 `vault:main`）要在程式裡傳 `resolve_secret=` 自己解析 |
 | `options` | 來源專用的設定，例如 `{"context_size": 8192}`、`{"tools": true}`。直接寫在 profile 裡的其他欄位（例如 `llop_profile`）也會併進來 |
@@ -349,7 +356,7 @@ print(llm.chat([{"role": "user", "content": "你好"}]).text)
 
 | 你用的是 | 金鑰從哪裡來 | `.env` 寫法 |
 |---|---|---|
-| **0.6 設定檔**（`load_profiles`、`ntu_easy_llm` 命令列） | 環境變數（名字你自己取，寫在 `api_key_env`） | `MY_OPENAI_KEY=sk-xxxx`，並在程式裡 `load_dotenv()`（見 [7.2](#72-不想每次打金鑰放進-env)） |
+| **0.6 設定檔**（`load_profiles`、`isd_easy_llm_apikey` 命令列） | 環境變數（名字你自己取，寫在 `api_key_env`） | `MY_OPENAI_KEY=sk-xxxx`，並在程式裡 `load_dotenv()`（見 [7.2](#72-不想每次打金鑰放進-env)） |
 | **舊版簡單函式**（`ask_chatgpt`、`ask_gemini`、`ask_anthropic`、`ask_many`、`LLMSession`） | 直接讀 `.env` **檔案**，名字固定 | 見下方 |
 
 舊版簡單函式的 `.env`（名字固定是小寫的 `chatgpt`、`gemini`、`anthropic`，值都是假的範例）：
@@ -367,7 +374,7 @@ anthropic=sk-ant-xxxx
 最小範例（會呼叫 OpenAI、**會花錢**，要先有真的金鑰）：
 
 ```python
-from ntu_easy_llm import ask_chatgpt
+from isd_easy_llm_apikey import ask_chatgpt
 
 print(ask_chatgpt("用一句話介紹 Python"))
 ```
@@ -384,28 +391,28 @@ print(ask_chatgpt("用一句話介紹 Python"))
 
 | 看到 | 原因 | 怎麼辦 |
 |---|---|---|
-| `ERROR: Package 'ntu-easy-llm' requires a different Python: 3.x.x not in '>=3.11'` | Python 太舊 | 裝 3.11 以上，用新的 Python 重建虛擬環境（[第 3 節](#3-建立虛擬環境)） |
+| `ERROR: Package 'isd-easy-llm-apikey' requires a different Python: 3.x.x not in '>=3.11'` | Python 太舊 | 裝 3.11 以上，用新的 Python 重建虛擬環境（[第 3 節](#3-建立虛擬環境)） |
 | `ERROR: xxx.whl is not a valid wheel filename.` | `.whl` 被改過檔名（例如瀏覽器加了 `(1)`） | 改回 `ntu_easy_llm-0.6.0a5-py3-none-any.whl` |
 | `WARNING: Requirement '...whl' looks like a filename, but the file does not exist` | 終端機不在 `.whl` 所在的資料夾，或檔名打錯 | `cd` 到那個資料夾，或寫完整路徑 |
 | `Could not find a version that satisfies the requirement openai>=2.0.0`（或其他相依套件） | 連不到 PyPI（沒網路、公司 proxy） | 確認網路；公司網路請照公司規定設定 pip 的 proxy |
-| 裝 `[llop]`、訂閱 extras 時連 `github.com` 失敗 | 這些 extras 從 GitHub Release 下載 | 確認連得到 GitHub；用不到就不要加那個 extras |
+| 裝 `[llop]`、訂閱 extras 時連 `github.com` 失敗（0.6） | 這些 extras 從 GitHub Release 下載 | 確認連得到 GitHub；用不到就不要加那個 extras（0.7 已沒有這些 extras） |
 | PowerShell 對 `[`、`]` 或 `@` 報錯 | 沒加引號 | 整串用雙引號包起來 |
-| `ntu-easy-llm is already installed with the same version as the provided wheel.` | 已經裝了同一版 | 不用做事；真的要重裝見[第 11 節](#11-升級重裝移除) |
+| `isd-easy-llm-apikey is already installed with the same version as the provided wheel.` | 已經裝了同一版 | 不用做事；真的要重裝見[第 11 節](#11-升級重裝移除) |
 
 ### 執行時
 
 | 看到 | 原因 | 怎麼辦 |
 |---|---|---|
-| `ntu_easy_llm` 無法辨識／`command not found` | 虛擬環境沒啟用 | 啟用（[第 3 節](#3-建立虛擬環境)），或改打 `python -m ntu_easy_llm.cli` |
-| `ModuleNotFoundError: No module named 'ntu_easy_llm'` | 執行程式的不是裝了套件的那個 Python（例如編輯器選了別的直譯器） | 啟用虛擬環境再跑；編輯器裡把直譯器選成 `.venv` 裡的 Python |
+| `isd_easy_llm_apikey` 無法辨識／`command not found` | 虛擬環境沒啟用 | 啟用（[第 3 節](#3-建立虛擬環境)），或改打 `python -m isd_easy_llm_apikey.cli` |
+| `ModuleNotFoundError: No module named 'isd_easy_llm_apikey'` | 執行程式的不是裝了套件的那個 Python（例如編輯器選了別的直譯器） | 啟用虛擬環境再跑；編輯器裡把直譯器選成 `.venv` 裡的 Python |
 | `config error: cannot read config file profiles.json: No such file or directory` | 不在設定檔所在的資料夾 | `cd` 過去，或 `--config` 寫完整路徑 |
 | `config error: config is not valid JSON: ...` | 設定檔少了逗號、引號或括號 | 重新整份貼一次範本；JSON 每一組之間要逗號，最後一組後面不能有 |
-| `config error: YAML configs need PyYAML: pip install 'ntu_easy_llm[yaml]'` | 用 `.yaml` 設定檔但沒裝 `[yaml]` | `python -m pip install ".\ntu_easy_llm-0.6.0a5-py3-none-any.whl[yaml]"`，或改用 `.json` |
+| `config error: YAML configs need PyYAML: pip install PyYAML (the isd_easy_llm_apikey[yaml] extra)` | 用 `.yaml` 設定檔但沒裝 `[yaml]` | `python -m pip install ".\ntu_easy_llm-0.6.0a5-py3-none-any.whl[yaml]"`，或改用 `.json` |
 | `config error: no profile named 'xxx'` | `--profile` 的名字設定檔裡沒有 | 打設定檔裡真的有的名字（`ps.names()` 可以列出來） |
 | `config error: profiles.xxx.api_key: a config may not contain the key itself — ...` | 把金鑰寫進設定檔 | 刪掉，改寫 `"api_key_env": "環境變數名"` |
 | `config error: ...: this value looks like a key; ...` | 某個值長得像金鑰（例如網址裡夾了 key） | 金鑰一律放環境變數 |
 | `error [auth_invalid]: profile xxx: environment variable MY_OPENAI_KEY is not set` | 環境變數沒設（或設在別的視窗） | 照 [7.1](#71-api-金鑰以-openai-為例) 在同一個視窗設；Python 裡用 `load_dotenv()` |
-| `catalog` 顯示 `[不可用: 要先安裝 ntu_easy_llm[...]]` | 那個來源需要的 extras 沒裝 | 照方括號裡的名字加 extras 重裝 |
+| `catalog` 顯示 `[不可用: 要先安裝 ...]` | 那個來源需要的東西沒裝 | 0.6：照方括號裡的 extras 名字重裝；0.7：訂閱來源裝 `isd_easy_llm_subscription`，llmop 裝 llmop 的 SDK wheel |
 | `FileNotFoundError: Cannot find '.env'.`（舊版函式） | 目前資料夾和上層都沒有 `.env` | 在專案資料夾建 `.env`（[第 9 節](#9-env-放什麼)） |
 | `RuntimeError: 'chatgpt' not found in env file: ...`（舊版函式） | `.env` 裡沒有這個名字 | 名字要剛好是 `chatgpt`／`gemini`／`anthropic` |
 
@@ -418,12 +425,12 @@ print(ask_chatgpt("用一句話介紹 Python"))
 | `auth_invalid` | 金鑰錯、過期、被撤銷，或沒設 | 檢查金鑰與環境變數 |
 | `quota_exhausted` | 額度／點數用完 | 到供應商後台加額度，或設定備援 |
 | `rate_limited` | 一下子送太多 | 等一下再試（`retry_after` 是伺服器要你等的秒數） |
-| `model_not_found` | 模型名稱不對 | 用 `ntu_easy_llm models` 查正確名稱 |
+| `model_not_found` | 模型名稱不對 | 用 `isd_easy_llm_apikey models` 查正確名稱 |
 | `context_too_long` | 問題太長，超過模型能吃的長度 | 縮短內容，或換 context 更大的模型 |
 | `connection` | 連不到伺服器 | 本地伺服器有沒有開、`base_url` 的埠號對不對、網路通不通 |
 | `tools_unsupported` | 這個來源或模型不能用工具 | 訂閱來源只能聊天；要工具改用 API 金鑰或本地來源 |
 
-完整的種類清單在 `ntu_easy_llm.errors.ErrorKind`，各家差異見 [架構文件第 5 節](design/20261123-v06-architecture.md)。
+完整的種類清單在 `isd_easy_llm_apikey.errors.ErrorKind`，各家差異見 [架構文件第 5 節](design/20261123-v06-architecture.md)。
 
 ---
 
@@ -432,12 +439,12 @@ print(ask_chatgpt("用一句話介紹 Python"))
 **升級**：到 [Releases](https://github.com/ChouYangEn/ntu_easy_llm/releases) 下載新版的 `.whl`，在**同一個虛擬環境**裡：
 
 ```powershell
-python -m pip install --upgrade .\ntu_easy_llm-<新版本>-py3-none-any.whl
+python -m pip install --upgrade .\isd_easy_llm_apikey-<新版本>-py3-none-any.whl
 ```
 
-原本有用 extras 的，記得照樣加上（例如 `".\ntu_easy_llm-<新版本>-py3-none-any.whl[yaml]"`）。裝完用 `ntu_easy_llm -V` 確認版本，改了什麼看 [CHANGELOG](../CHANGELOG.md)。
+原本有用 extras 的，記得照樣加上（例如 `".\isd_easy_llm_apikey-<新版本>-py3-none-any.whl[yaml]"`）。裝完用 `isd_easy_llm_apikey -V` 確認版本，改了什麼看 [CHANGELOG](../CHANGELOG.md)。
 
-**換回舊版**：一樣用 `python -m pip install .\ntu_easy_llm-<舊版本>-py3-none-any.whl`，pip 會換掉目前的版本。
+**換回舊版**：一樣用 `python -m pip install .\isd_easy_llm_apikey-<舊版本>-py3-none-any.whl`，pip 會換掉目前的版本。
 
 **同一版重裝**（例如檔案壞了）：
 
@@ -450,10 +457,10 @@ python -m pip install --force-reinstall --no-deps .\ntu_easy_llm-0.6.0a5-py3-non
 **移除**：
 
 ```bash
-python -m pip uninstall ntu-easy-llm
+python -m pip uninstall isd-easy-llm-apikey
 ```
 
-這只會移除 `ntu-easy-llm` 本身，跟著裝進來的相依套件（`openai`、`anthropic`、`google-genai`、`cryptography`、`python-dotenv`，以及 extras 帶的 `PyYAML` 等）會留著。
+這只會移除 `isd-easy-llm-apikey` 本身，跟著裝進來的相依套件（`openai`、`anthropic`、`google-genai`、`cryptography`、`python-dotenv`，以及 extras 帶的 `PyYAML` 等）會留著。
 要清得一乾二淨，最簡單是**直接刪掉整個 `.venv` 資料夾**（先打 `deactivate` 離開虛擬環境）。你自己的 `profiles.json`、`.env` 不受影響。
 
 舊版函式存過的對話與快取在使用者家目錄的 `.ntu_easy_llm` 資料夾（`sessions/`、`cache/`），移除套件不會刪；不要了可以自己刪。

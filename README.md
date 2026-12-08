@@ -1,4 +1,12 @@
-# ntu_easy_llm
+# isd_easy_llm_apikey（原 ntu_easy_llm）
+
+> **改名與搬遷（0.7.0a1）**：這個套件原名 `ntu_easy_llm`，現在改名為 `isd_easy_llm_apikey`
+> （pip 名 `isd-easy-llm-apikey`、import 名 `isd_easy_llm_apikey`、指令 `isd_easy_llm_apikey`），專心做「用 API 金鑰（與本地伺服器）呼叫多家 LLM」。
+> - 舊名還能用：`import ntu_easy_llm` 與指令 `ntu_easy_llm` 都照常運作，但會出 `DeprecationWarning`，預計 0.8 移除。資料夾 `~/.ntu_easy_llm/` 不變。
+> - GitHub repo 還沒改名，網址仍是 `github.com/ChouYangEn/ntu_easy_llm`。
+> - 訂閱登入（Claude／GitHub Copilot／ChatGPT）搬到另一個套件 **isd_easy_llm_subscription**（<https://github.com/ChouYangEn/isd_easy_llm_subscription>）：
+>   本套件不再內建、也不再依賴登入套件；另外裝好 isd_easy_llm_subscription，它會自動登記三個 `remote/subscription/*` 來源，設定檔不用改。
+> - 五個 extras（`llop`、`claude-login`、`copilot`、`chatgpt`、`subscriptions`）已移除；llmop 改成自己手動裝它的 SDK wheel。細節見 [CHANGELOG](CHANGELOG.md)。
 
 > **教學從這裡開始**
 >
@@ -7,7 +15,7 @@
 >
 > GitHub：<https://github.com/ChouYangEn/ntu_easy_llm> · 下載 `.whl`（Releases）：<https://github.com/ChouYangEn/ntu_easy_llm/releases>
 
-> 目前版本 **0.6.0a5**（預發布）· Python 3.11+
+> 目前版本 **0.7.0a1**（預發布，尚未發 release；release 頁上最新的是舊名的 0.6.0a5）· Python 3.11+
 
 針對 **ChatGPT**、**Gemini**、**Anthropic Claude** 三大 LLM 服務的輕量 Python 封裝套件。
 
@@ -17,8 +25,8 @@
 - **非阻斷非同步** — 背景執行緒處理 API 請求，透過 `end_callback` 訂閱結果。
 - **加密金鑰** — 支援 AES / RSA 加密的 API 金鑰存放於 `.env`。
 - **Adapter 模式** — OOP 風格封裝，方便依賴注入與測試替換。
-- **Lazy 載入** — `import ntu_easy_llm` 本身極輕量；各平台的 SDK 只在首次用到時才載入。
-- **Agent API（0.5.0）** — `ntu_easy_llm.agent.chat`：多輪訊息＋工具呼叫（tool calling）＋用量，OpenAI／Anthropic／Gemini／任何 OpenAI 相容端點（公司閘道、Ollama）同一個呼叫方式。見 [Agent API](#agent-api工具呼叫)。
+- **Lazy 載入** — `import isd_easy_llm_apikey` 本身極輕量；各平台的 SDK 只在首次用到時才載入。
+- **Agent API（0.5.0）** — `isd_easy_llm_apikey.agent.chat`：多輪訊息＋工具呼叫（tool calling）＋用量，OpenAI／Anthropic／Gemini／任何 OpenAI 相容端點（公司閘道、Ollama）同一個呼叫方式。見 [Agent API](#agent-api工具呼叫)。
 
 ---
 
@@ -27,10 +35,10 @@
 > 0.5.0 新增。舊的 `ask*`、`LLMSession`、Adapter 完全不變；這是另外一組給「agent host」用的 API。
 
 `ask*` 只回一段 `str`。要讓 AI 替你「按按鈕」（呼叫工具）就要：多輪訊息、工具定義、AI 想呼叫哪些工具、用了多少 token。
-`ntu_easy_llm.agent` 給四家同一個呼叫方式：
+`isd_easy_llm_apikey.agent` 給四家同一個呼叫方式：
 
 ```python
-from ntu_easy_llm.agent import chat, probe, Tool
+from isd_easy_llm_apikey.agent import chat, probe, Tool
 
 tools = [Tool("money_add", "記一筆支出",
               {"type": "object", "properties": {"amount": {"type": "number"}}, "required": ["amount"]})]
@@ -58,7 +66,7 @@ history = [..., {"role": "assistant", "content": "", "tool_calls": reply.tool_ca
 
 - `probe(provider, model, api_key=..., base_url=...)`：打一句測試，`None`＝通了，否則回一句原因（不丟例外）。適合安裝精靈的「測一下」。
 - 錯誤有型別：`LLMHTTPError`（`.status`、`.body`）、`LLMConnectionError`、`LLMResponseError`，呼叫端可以自己翻成人話。
-- 直接打 HTTP（標準函式庫 urllib），不經各家 SDK：`import ntu_easy_llm.agent` 不會載入 openai／anthropic／google-genai。
+- 直接打 HTTP（標準函式庫 urllib），不經各家 SDK：`import isd_easy_llm_apikey.agent` 不會載入 openai／anthropic／google-genai。
   測試時傳 `session=`（任何有 requests 風格 `post()` 的物件，例如 `requests.Session()` 或假的）。
 - 不讀 `.env`：`api_key` 由呼叫端給（可以用 `KeyMaterial`／`load_api_key` 拿）。
 
@@ -85,9 +93,9 @@ history = [..., {"role": "assistant", "content": "", "tool_calls": reply.tool_ca
 ```
 
 ```python
-from ntu_easy_llm import load_profiles
+from isd_easy_llm_apikey import load_profiles
 
-ps = load_profiles("profiles.json")          # .yaml 要裝 ntu_easy_llm[yaml]
+ps = load_profiles("profiles.json")          # .yaml 要裝 isd_easy_llm_apikey[yaml]
 llm = ps.adapter("home")                     # 每個來源都有同樣的四個方法
 
 llm.probe()                                  # 只讀：列模型、確認連得到，不載入模型、不花 token
@@ -98,15 +106,15 @@ reply = llm.chat([{"role": "user", "content": "你好"}], max_tokens=200, stop=[
 reply.text, reply.finish, reply.usage        # finish："stop"｜"length"｜"thinking"｜"tool_calls"
 ```
 
-- 來源總表（`ntu_easy_llm catalog` 列出全部、這台能不能用、能不能用工具）：
+- 來源總表（`isd_easy_llm_apikey catalog` 列出全部、這台能不能用、能不能用工具）：
 
   | 來源 | 路徑（`source`） | 另外要裝 | 工具（MCP） |
   |---|---|---|---|
   | 本地伺服器 | `local/{lmstudio, ollama, vllm, llamacpp, openai_compatible}` | — | 看伺服器與模型（`options.tools` 可指定） |
   | API 金鑰 | `remote/api_key/{openai, anthropic, gemini}` | — | ✓ |
   | API 金鑰（相容服務） | `remote/api_key/openai_compatible` | — | 看服務與模型 |
-  | llmop | `remote/api_key/llop` | `ntu_easy_llm[llop]` | 看服務端的模型 |
-  | 訂閱登入 | `remote/subscription/{claude, github_copilot, chatgpt}` | `ntu_easy_llm[claude-login]`／`[copilot]`／`[chatgpt]`（三個一起：`[subscriptions]`） | **✗ 只能聊天** |
+  | llmop | `remote/api_key/llop` | llmop 的 SDK（手動裝它的 GitHub release wheel） | 看服務端的模型 |
+  | 訂閱登入 | `remote/subscription/{claude, github_copilot, chatgpt}` | 另一個套件 isd_easy_llm_subscription（裝了會自動登記這三個來源） | **✗ 只能聊天** |
 
   訂閱登入來源只有文字進出：帶 `tools` 呼叫會丟 `tools_unsupported`（「這個來源只能聊天，不支援工具（MCP）」），不會默默忽略；要用工具請改用 API 金鑰或本地來源。
 - 失敗一律是 `LLMError`，帶 `kind`（`quota_exhausted`、`auth_invalid`、`rate_limited`、`context_too_long`、`model_not_found`、`tools_unsupported`…）、
@@ -117,10 +125,10 @@ reply.text, reply.finish, reply.usage        # finish："stop"｜"length"｜"thi
 命令列：
 
 ```
-ntu_easy_llm catalog [--locale en] [--json]
-ntu_easy_llm models --config profiles.json --profile home
-ntu_easy_llm probe  --config profiles.json --profile api [--send]
-ntu_easy_llm chat   --config profiles.json --profile home "用一句話介紹你自己" [--stream]
+isd_easy_llm_apikey catalog [--locale en] [--json]
+isd_easy_llm_apikey models --config profiles.json --profile home
+isd_easy_llm_apikey probe  --config profiles.json --profile api [--send]
+isd_easy_llm_apikey chat   --config profiles.json --profile home "用一句話介紹你自己" [--stream]
 ```
 
 結束碼：0＝成功、1＝供應商或網路失敗（或 probe 不通）、2＝設定有問題。`chat` 目前只跑單一 profile。
@@ -139,16 +147,18 @@ Python 3.11+
 
 ### 方式一 — 安裝 whl（一般使用者）
 
-到 [Releases](https://github.com/ChouYangEn/ntu_easy_llm/releases) 下載 `ntu_easy_llm-<version>-py3-none-any.whl`（不要改檔名），建議先建虛擬環境（venv）再裝：
+到 [Releases](https://github.com/ChouYangEn/ntu_easy_llm/releases) 下載 `isd_easy_llm_apikey-<version>-py3-none-any.whl`（不要改檔名），建議先建虛擬環境（venv）再裝：
 
 ```bash
-python -m pip install ntu_easy_llm-<version>-py3-none-any.whl
+python -m pip install isd_easy_llm_apikey-<version>-py3-none-any.whl
 ```
 
-安裝後 import 不需要加 `src.` 前綴：`from ntu_easy_llm import ask_chatgpt`。
+安裝後 import 不需要加 `src.` 前綴：`from isd_easy_llm_apikey import ask_chatgpt`。
 
-選裝（extras，在檔名或套件名後面加 `[...]`，整串加雙引號，例如 `python -m pip install "ntu_easy_llm-<version>-py3-none-any.whl[yaml]"`）：`yaml`（YAML 設定檔）、`llop`（llmop 來源）、
-`claude-login`／`copilot`／`chatgpt`／`subscriptions`（訂閱登入來源，只能聊天、沒有工具；見「備援路由、llmop 與訂閱來源」）。
+選裝（extras，在檔名或套件名後面加 `[...]`，整串加雙引號，例如 `python -m pip install "isd_easy_llm_apikey-<version>-py3-none-any.whl[yaml]"`）：只有 `yaml`（YAML 設定檔）與開發用的 `dev`。
+0.7 起沒有 `llop`、`claude-login`、`copilot`、`chatgpt`、`subscriptions`：訂閱登入來源改裝 isd_easy_llm_subscription，llmop 改成手動裝 SDK wheel（見「備援路由、llmop 與訂閱來源」）。
+
+> 0.7 的 wheel 還沒發布；release 頁上目前是舊名 `ntu_easy_llm-0.6.x` 的 wheel。要用 0.7 請用下面的「方式二」從原始碼裝。
 
 從建虛擬環境、安裝、確認、不用金鑰的第一個範例，到常見錯誤與升級／移除，逐步寫在 [docs/GETTING_STARTED.md](https://github.com/ChouYangEn/ntu_easy_llm/blob/master/docs/GETTING_STARTED.md)。
 
@@ -163,7 +173,7 @@ pip install -e .
 開發結束後，請到**乾淨資料夾**做一次煙霧測試再打包：
 
 ```bash
-python -c "from ntu_easy_llm import ask_chatgpt; print(ask_chatgpt('test'))"
+python -c "from isd_easy_llm_apikey import ask_chatgpt; print(ask_chatgpt('test'))"
 ```
 
 ---
@@ -182,7 +192,7 @@ anthropic=sk-ant-...
 - 請務必將 `.env` 加入 `.gitignore`，切勿提交至版本控制。
 - 不想存明文金鑰時，可改存 AES / RSA 加密過的金鑰，詳見 [範例 9](#範例-9--加密金鑰keymaterial)。
 - 這裡的 `.env`（固定名字 `chatgpt`／`gemini`／`anthropic`）是給 `ask_*`、`ask_many`、`LLMSession` 這組函式用的，它們直接讀 `.env` **檔案**。
-  0.6 的設定檔（`load_profiles`、`ntu_easy_llm` 命令列）讀的是**環境變數**（名字寫在 `api_key_env`），不會自己讀 `.env`；
+  0.6 的設定檔（`load_profiles`、`isd_easy_llm_apikey` 命令列）讀的是**環境變數**（名字寫在 `api_key_env`），不會自己讀 `.env`；
   兩者的差別與 `load_dotenv()` 的用法見 [GETTING_STARTED 第 9 節](https://github.com/ChouYangEn/ntu_easy_llm/blob/master/docs/GETTING_STARTED.md#9-env-放什麼)。
 
 ---
@@ -190,7 +200,7 @@ anthropic=sk-ant-...
 ## 快速開始
 
 ```python
-from ntu_easy_llm import ask_chatgpt, ask_gemini, ask_anthropic
+from isd_easy_llm_apikey import ask_chatgpt, ask_gemini, ask_anthropic
 
 print(ask_chatgpt("Python 是什麼？"))
 print(ask_gemini("Python 是什麼？"))
@@ -228,8 +238,8 @@ print(ask_anthropic("Python 是什麼？"))
 ### 範例 0 — 查詢自己的 API 可用模型清單
 
 ```python
-from ntu_easy_llm import load_api_key
-from ntu_easy_llm import list_chatgpt_models, list_gemini_models, list_anthropic_models
+from isd_easy_llm_apikey import load_api_key
+from isd_easy_llm_apikey import list_chatgpt_models, list_gemini_models, list_anthropic_models
 
 if __name__ == "__main__":
     print(list_chatgpt_models(load_api_key("chatgpt")))
@@ -242,7 +252,7 @@ if __name__ == "__main__":
 ### 範例 1 — 簡單問答（三個平台）
 
 ```python
-from ntu_easy_llm import ask_chatgpt, ask_gemini, ask_anthropic
+from isd_easy_llm_apikey import ask_chatgpt, ask_gemini, ask_anthropic
 
 if __name__ == "__main__":
     print(ask_chatgpt("How are you?"))
@@ -290,7 +300,7 @@ Process finished with exit code 0
 ### 範例 2 — 指定模型
 
 ```python
-from ntu_easy_llm import ask_chatgpt, ask_gemini, ask_anthropic
+from isd_easy_llm_apikey import ask_chatgpt, ask_gemini, ask_anthropic
 
 if __name__ == "__main__":
     print(ask_chatgpt(
@@ -314,7 +324,7 @@ if __name__ == "__main__":
 傳入 `web_search=True` 即可，對單次問答與 `LLMSession` 都適用。
 
 ```python
-from ntu_easy_llm import ask_chatgpt, ask_gemini
+from isd_easy_llm_apikey import ask_chatgpt, ask_gemini
 
 if __name__ == "__main__":
     print(ask_chatgpt("2025 年 NBA 總冠軍是誰？", web_search=True))
@@ -334,7 +344,7 @@ if __name__ == "__main__":
 `LLMSession` 維護完整對話歷史，每次 `ask()` 都會把過往訊息一起送出，讓模型記得整段對話。
 
 ```python
-from ntu_easy_llm import LLMSession
+from isd_easy_llm_apikey import LLMSession
 
 if __name__ == "__main__":
     session = LLMSession("chatgpt")  # 或 "gemini" / "anthropic"
@@ -363,7 +373,7 @@ print(session.session_id)   # UUID，儲存起來之後可以 resume
 ### 範例 5 — 儲存、繼續與壓縮 Session
 
 ```python
-from ntu_easy_llm import LLMSession
+from isd_easy_llm_apikey import LLMSession
 
 # ── 第一次執行 ────────────────────────────────────────────────
 if __name__ == "__main__":
@@ -377,7 +387,7 @@ if __name__ == "__main__":
 
 ```python
 # ── 之後（或另一個 process）繼續 ─────────────────────────────
-from ntu_easy_llm import LLMSession
+from isd_easy_llm_apikey import LLMSession
 
 if __name__ == "__main__":
     sid = "貼上上面印出來的 session_id"
@@ -409,7 +419,7 @@ session.history            # 完整歷史 [{"role": ..., "content": ...}, ...]
 可用 `end_callback` 訂閱結果，或直接 `.result()` 等待（等同阻斷式呼叫）。
 
 ```python
-from ntu_easy_llm import ask_chatgpt_async, ask_gemini_async, ask_anthropic_async
+from isd_easy_llm_apikey import ask_chatgpt_async, ask_gemini_async, ask_anthropic_async
 from concurrent.futures import wait
 
 if __name__ == "__main__":
@@ -470,8 +480,8 @@ session.ask_async("寫一個 Python Stack class。", end_callback=write_tests)
 所有 Adapter 共用相同的 `ask(prompt: str) -> str` 介面。
 
 ```python
-from ntu_easy_llm import load_api_key
-from ntu_easy_llm import ChatGPTAdapter, GeminiAdapter, AnthropicAdapter
+from isd_easy_llm_apikey import load_api_key
+from isd_easy_llm_apikey import ChatGPTAdapter, GeminiAdapter, AnthropicAdapter
 
 if __name__ == "__main__":
     chatgpt   = ChatGPTAdapter(load_api_key("chatgpt"),     "gpt-4.1")
@@ -489,7 +499,7 @@ if __name__ == "__main__":
 `ask()` 適合需要在執行期動態選擇平台、或不想依賴 `.env` 的場景。
 
 ```python
-from ntu_easy_llm import ask
+from isd_easy_llm_apikey import ask
 
 if __name__ == "__main__":
     result = ask(
@@ -511,7 +521,7 @@ if __name__ == "__main__":
 **最簡單的情境** — 直接用 `password` 解密 AES 金鑰：
 
 ```python
-from ntu_easy_llm import ask_chatgpt
+from isd_easy_llm_apikey import ask_chatgpt
 
 # .env 內 chatgpt=<AES 加密後的 base64>
 print(ask_chatgpt("Hello!", password="your-aes-password"))
@@ -522,8 +532,8 @@ print(ask_chatgpt("Hello!", password="your-aes-password"))
 **需要混用多種解密方式**（明文 / AES / RSA）時，用 `KeyMaterial` 的具名建構子，一行搞定：
 
 ```python
-from ntu_easy_llm import KeyMaterial
-from ntu_easy_llm import ChatGPTAdapter, GeminiAdapter, AnthropicAdapter
+from isd_easy_llm_apikey import KeyMaterial
+from isd_easy_llm_apikey import ChatGPTAdapter, GeminiAdapter, AnthropicAdapter
 
 chatgpt_key   = KeyMaterial.plain("chatgpt").resolve()                  # 明文，不解密
 gemini_key    = KeyMaterial.plain("gemini").resolve()
@@ -541,7 +551,7 @@ print(chatgpt.ask("How are you?"))
 需要自訂金鑰來源、或混搭非標準組合時，仍可用完整的 provider + strategy 寫法：
 
 ```python
-from ntu_easy_llm import KeyMaterial, EnvKeyProvider, AESDecryptStrategy
+from isd_easy_llm_apikey import KeyMaterial, EnvKeyProvider, AESDecryptStrategy
 
 anthropic_key = KeyMaterial(
     EnvKeyProvider("anthropic"),
@@ -552,7 +562,7 @@ anthropic_key = KeyMaterial(
 要產生上面 AES / RSA 需要的加密金鑰，用內建工具函式跑一次、把輸出貼進 `.env`：
 
 ```python
-from ntu_easy_llm import aes_encrypt, rsa_encrypt
+from isd_easy_llm_apikey import aes_encrypt, rsa_encrypt
 
 # AES：把明文金鑰加密成 base64，貼進 .env 的 anthropic=...，密碼放 AES_PASSWORD=...
 print(aes_encrypt("sk-ant-真正的金鑰", "my-aes-password"))
@@ -569,7 +579,7 @@ print(rsa_encrypt("AIza-真正的金鑰", public_key_pem="-----BEGIN PUBLIC KEY-
 是限流旋鈕（各家 API 有 rate limit，請自行斟酌）；每題失敗會自動 retry。
 
 ```python
-from ntu_easy_llm import ask_many
+from isd_easy_llm_apikey import ask_many
 
 prompts = [f"用一句話解釋：{t}" for t in ("RAG", "Transformer", "Diffusion")]
 answers = ask_many(
@@ -587,7 +597,7 @@ for a in answers:
 重跑時自動跳過已完成的項目（中途中斷也能續跑）。
 
 ```python
-from ntu_easy_llm import ask_chatgpt, ask_many, ResponseCache
+from isd_easy_llm_apikey import ask_chatgpt, ask_many, ResponseCache
 
 cache = ResponseCache("my_project")        # ~/.ntu_easy_llm/cache/my_project.json
 
@@ -632,7 +642,7 @@ cache.save()
 若你直接呼叫各平台的原始 SDK，可用這些函式統一萃取回應文字（自動處理 `None` 與空白）：
 
 ```python
-from ntu_easy_llm import (
+from isd_easy_llm_apikey import (
     parse_openai_response,     # client.responses.create()          → str
     parse_openai_completion,   # client.chat.completions.create()   → str
     parse_gemini_response,     # client.models.generate_content()   → str
@@ -726,11 +736,11 @@ text = parse_openai_response(resp)
 
 > 介面與設定格式見 [docs/design/20261123-v06-architecture.md](docs/design/20261123-v06-architecture.md) 第 3.7、3.9 節。
 
-**備援路由**：`ntu_easy_llm.router.Router` 把好幾個來源包成一個，用起來跟單一 adapter 一樣——主要的不能用（額度用完、金鑰失效、429 重試後仍失敗）才換下一個，一般錯誤照丟。順序與觸發條件全部寫在設定檔，函式庫不預設任何供應商的先後；沒設定 `waterfall`＝不啟動。
+**備援路由**：`isd_easy_llm_apikey.router.Router` 把好幾個來源包成一個，用起來跟單一 adapter 一樣——主要的不能用（額度用完、金鑰失效、429 重試後仍失敗）才換下一個，一般錯誤照丟。順序與觸發條件全部寫在設定檔，函式庫不預設任何供應商的先後；沒設定 `waterfall`＝不啟動。
 
 ```python
-from ntu_easy_llm import load_profiles
-from ntu_easy_llm.router import FallbackRequired
+from isd_easy_llm_apikey import load_profiles
+from isd_easy_llm_apikey.router import FallbackRequired
 
 ps = load_profiles({
     "default": "chat",
@@ -753,27 +763,32 @@ except FallbackRequired as e:
     r = llm.resume(e.pending, use=e.pending.candidates[0])   # use=None＝放棄、丟原本的錯
 ```
 
-**llmop**（`remote/api_key/llop`，本地模型發布服務）：要裝 `ntu_easy_llm[llop]`。llmop 還沒上 PyPI，目前從 llmop 的 GitHub release wheel 安裝（`pip install "<wheel 檔>[sdk]"`），或從原始碼 `pip install -e "<llmop 的資料夾>[sdk]"`；沒裝這個 extra 的人完全不受影響（`import ntu_easy_llm` 不會載入 `llmop`）。
+**llmop**（`remote/api_key/llop`，本地模型發布服務）：要自己裝 llmop 的 SDK（0.7 起沒有 `[llop]` extra）。llmop 還沒上 PyPI，從 llmop 的 GitHub release wheel 安裝（`pip install "<wheel 網址或檔案>[sdk]"`），或從原始碼 `pip install -e "<llmop 的資料夾>[sdk]"`；沒裝 SDK 的人完全不受影響（`import isd_easy_llm_apikey` 不會載入 `llmop`）。
+這個 adapter 是過渡安排：之後預計由 llmop 自己用 entry point（`isd_easy_llm_apikey.adapters`）登記，屆時會從本套件移除。
 設定只寫 `"llop_profile": "<SDK 設定檔名>"`；API key、簽章私鑰、釘選都在 llmop SDK 自己的設定檔裡。
 llmop v0.4 起沒有使用者帳號：API key 由服務提供者在 llmop 管理頁建立，再把「API 連結＋key」交給你。加密：先 `llmop client prepare --profile <名稱>`，把印出的公鑰交給服務提供者建 key，拿到連結與 key 後 `llmop client add --profile <名稱> --api-link <連結> --fingerprint <worker 指紋>`；明文：`llmop client add-plain --profile <名稱> --api-link <連結>`（key 都在終端機提示輸入）。舊的 `llmop client enroll`（帳號密碼）已移除；舊帳號底下的 key 不會延續，要請服務提供者重新建。
 錯誤：API 連結換了 → `kind == "link_changed"`，向服務提供者拿新連結後 `llmop client set-link`；超過這把 key 的上限（429 `tokens_limit_exceeded`／`rate_limit_exceeded`）→ `rate_limited`，`retry_after` 是幾秒後解除；key 被服務提供者暫停（403 `key_disabled`）→ `auth_invalid`，請他重新啟用。
 
-**訂閱來源**（`remote/subscription/claude`、`github_copilot`、`chatgpt`）：用這台電腦已登入的官方 CLI，另外安裝對應的登入套件。**只給本人使用**（用的是你個人的訂閱；見下方「訂閱登入來源的使用聲明」）。**只能聊天、沒有工具（MCP）**：帶 `tools` 呼叫會丟 `tools_unsupported`，不會默默忽略。
+**訂閱來源**（`remote/subscription/claude`、`github_copilot`、`chatgpt`）：用這台電腦已登入的官方 CLI，另外安裝 **isd_easy_llm_subscription**。**只給本人使用**（用的是你個人的訂閱；見下方「訂閱登入來源的使用聲明」）。**只能聊天、沒有工具（MCP）**：帶 `tools` 呼叫會丟 `tools_unsupported`，不會默默忽略。
 
-| 來源 | 登入套件 | 安裝 |
+0.7 起這三個來源不在本套件裡：本套件的目錄樹仍有這三個節點（設定檔文法不變），但能不能用完全看有沒有套件登記 adapter。
+**isd_easy_llm_subscription**（<https://github.com/ChouYangEn/isd_easy_llm_subscription>，由 ClaudeLogin、GithubCopilotLogin、ChatGPTLogin 三個套件合併而成）
+透過 entry point 群組 `isd_easy_llm_apikey.adapters` 自動登記三個來源；本套件不 import、不依賴它。
+
+| 來源 | isd_easy_llm_subscription 裡的模組 | 官方 CLI |
 |---|---|---|
-| `remote/subscription/claude` | ClaudeLogin（`claude-subscription`） | `pip install "ntu_easy_llm[claude-login]"` |
-| `remote/subscription/github_copilot` | GithubCopilotLogin（`github_copilot_login`） | `pip install "ntu_easy_llm[copilot]"` |
-| `remote/subscription/chatgpt` | ChatGPTLogin（`chatgpt_login`） | `pip install "ntu_easy_llm[chatgpt]"` |
-| 三個都要 | | `pip install "ntu_easy_llm[subscriptions]"` |
+| `remote/subscription/claude` | `isd_easy_llm_subscription.claude`（原 ClaudeLogin） | `claude` |
+| `remote/subscription/github_copilot` | `isd_easy_llm_subscription.copilot`（原 GithubCopilotLogin） | `copilot` |
+| `remote/subscription/chatgpt` | `isd_easy_llm_subscription.codex`（原 ChatGPTLogin） | `codex` |
 
-從 wheel 檔安裝時寫成 `pip install "ntu_easy_llm-<version>-py3-none-any.whl[subscriptions]"`。這幾個 extra 跟 `[llop]` 一樣，用各套件 GitHub Release 的 wheel 網址釘住版本；它們不在 PyPI 上，**不要直接 `pip install` 套件名**（同名的 PyPI 套件可能是別人註冊的）。安裝之後還要在這台電腦裝好官方 CLI 並登入。
+安裝：它還沒上 PyPI，從它的原始碼（`pip install -e <isd_easy_llm_subscription 的資料夾>`）或之後的 GitHub release wheel 安裝；**不要直接 `pip install` 套件名**（同名的 PyPI 套件可能是別人註冊的）。
+沒裝時 `isd_easy_llm_apikey catalog` 會在這三個來源寫「要先安裝 isd_easy_llm_subscription（它會自己登記這個來源）」。安裝之後還要在這台電腦裝好官方 CLI 並登入。
 
-**這三個登入套件是獨立的專案**：各自包一個官方 CLI，也各自保有那個 CLI 本身的 MCP／agent 能力，照自己的節奏發展；ntu_easy_llm 不把它們的程式碼收進來，只呼叫它們的 `ask()`（文字進、文字出）。所以經 ntu_easy_llm 使用時沒有工具（MCP）；它們往後加的功能也不影響這邊。需要那些 CLI 的工具或 agent 能力，請直接用那幾個套件或官方 CLI。
+經 isd_easy_llm_apikey 使用時只有文字進出，沒有工具（MCP）；需要那些 CLI 的工具或 agent 能力，請直接用 isd_easy_llm_subscription 或官方 CLI。
 
 ### 訂閱登入來源的使用聲明
 
-訂閱來源經 ClaudeLogin、GithubCopilotLogin、ChatGPTLogin 這三個套件，呼叫**你自己在這台電腦上已登入的官方 CLI**，用的是你個人的訂閱帳號。
+訂閱來源經 isd_easy_llm_subscription（原 ClaudeLogin、GithubCopilotLogin、ChatGPTLogin 三個套件），呼叫**你自己在這台電腦上已登入的官方 CLI**，用的是你個人的訂閱帳號。
 
 1. **不推薦拿個人訂閱服務別人**：不建議把個人訂閱拿來服務其他人、轉售、共用或分享出去——例如經 llmop 之類的通道提供給別人、放進給訪客使用的 AI 功能，或放進給別人用的備援鏈。目錄上這幾個來源標「只給本人使用」就是這個意思。
 2. **條款由你自己確認**：每個訂閱服務（例如 Claude、GitHub Copilot、ChatGPT）都有自己的使用條款與政策。某種用法是否被允許，請你自己閱讀並理解該服務的條款，並自行負責。
@@ -783,7 +798,7 @@ llmop v0.4 起沒有使用者帳號：API key 由服務提供者在 llmop 管理
 <details>
 <summary>English version</summary>
 
-**Usage notice for subscription sources.** The subscription sources call, through the ClaudeLogin, GithubCopilotLogin and ChatGPTLogin packages, the official CLI that **you** have signed in to on your own machine, using your personal subscription.
+**Usage notice for subscription sources.** The subscription sources call, through isd_easy_llm_subscription (formerly the ClaudeLogin, GithubCopilotLogin and ChatGPTLogin packages), the official CLI that **you** have signed in to on your own machine, using your personal subscription.
 
 1. **Not recommended for serving others.** We do not recommend using a personal subscription to serve other people, or to resell, pool or share access — for example through a relay channel such as llmop, an AI feature offered to guests, or a fallback chain used by other people. This is what the "for personal use only" label in the catalog means.
 2. **You check the terms.** Each subscription service (for example Claude, GitHub Copilot, ChatGPT) has its own terms of use and policies. Whether a particular use is allowed is for you to read, understand and take responsibility for.

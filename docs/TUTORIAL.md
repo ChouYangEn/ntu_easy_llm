@@ -4,6 +4,13 @@
 完整的說明在 [README](../README.md)；設計細節在 [docs/design/20261123-v06-architecture.md](design/20261123-v06-architecture.md)。
 這份教學以 **0.6.0a3**（預發布版）為準。
 
+> **0.7.0a1 改名**：套件從 `ntu_easy_llm` 改名為 `isd_easy_llm_apikey`（pip 名 `isd-easy-llm-apikey`，指令 `isd_easy_llm_apikey`）；
+> 舊的 import 名與指令 `ntu_easy_llm` 還能用，但會出 `DeprecationWarning`。GitHub repo 還沒改名，網址照舊。
+> 0.7 還沒有 release wheel：在那之前，release 頁上的 wheel 都是舊名 `ntu_easy_llm-0.6.x`（裝起來是 0.6，指令叫 `ntu_easy_llm`）；
+> 要用 0.7 請從原始碼裝（`git clone` 後 `python -m pip install -e ".[yaml]"`）。
+> 0.7 拿掉了 `llop`、`claude-login`、`copilot`、`chatgpt`、`subscriptions` 這五個 extras：訂閱登入來源改成另外安裝
+> `isd_easy_llm_subscription`（裝了它會自己登記三個 `remote/subscription/*` 來源，設定檔不用改）；llmop 改成自己手動裝 llmop 的 SDK wheel。
+
 > GitHub：<https://github.com/ChouYangEn/ntu_easy_llm> · 下載（Releases）：<https://github.com/ChouYangEn/ntu_easy_llm/releases>
 >
 > 手上只有下載好的 `.whl` 檔、想先用不需要金鑰的範例確認裝好了，或要看設定檔欄位、常見錯誤、升級與移除：先看
@@ -13,7 +20,7 @@
 
 ## 這是什麼
 
-- `ntu_easy_llm` 是一個 Python 套件，讓你**用同一種寫法**跟很多種 AI 模型講話。
+- `isd_easy_llm_apikey` 是一個 Python 套件，讓你**用同一種寫法**跟很多種 AI 模型講話。
 - 你寫一份**設定檔**（一個文字檔），裡面列出「怎麼連到哪個模型」，每一種連法叫一個 **profile**（設定組）。之後只要換 profile 的名字，就換了模型。
 - 能接的來源（**來源**＝模型從哪裡來）：
 
@@ -124,7 +131,7 @@
    - `mkdir` 說已經存在：沒關係，接著打下一行。
    - **以後每次重開 PowerShell**，都要先 `cd $HOME\easyllm-demo`，再打 `.\.venv\Scripts\Activate.ps1`。
 
-### 步驟 4：安裝 ntu_easy_llm
+### 步驟 4：安裝 isd_easy_llm_apikey
 
 這個套件還沒上 PyPI（Python 的公開套件庫），要從 GitHub Release 的網址裝。
 網址前面的 `[...]` 叫 **extras**（選裝的附加功能），依你要用的來源挑：
@@ -141,6 +148,8 @@
 
 好幾個用逗號隔開，例如 `[llop,subscriptions]`。
 
+> 上表是 0.6 的寫法。0.7 只剩 `yaml`（和開發用的 `dev`）：訂閱登入改裝 `isd_easy_llm_subscription`，llmop 改成自己裝 SDK wheel。
+
 > `[llop]` 裝到的 llmop SDK 是 **0.3.0a3**，可以連 0.3.0a4 的 llmop 伺服器：0.3.0a4 只改了伺服器的啟動畫面（不再印完整的 API 連結），SDK 沒有變（見 llmop 的 CHANGELOG）。
 
 1. **做什麼**：安裝套件。下面這行是「llmop＋三種訂閱」的寫法，照上表改 `[...]` 裡的字。
@@ -153,7 +162,7 @@
    裝好後確認版本：
 
    ```powershell
-   ntu_easy_llm -V
+   isd_easy_llm_apikey -V
    ```
 
 3. **會看到什麼**：安裝最後一行是 `Successfully installed` 開頭的一長串套件名。確認版本那行印出：
@@ -166,7 +175,7 @@
    - 一定要有**前後的雙引號**，不然 PowerShell 會看不懂 `[` `]` 和 `@`。
    - 只用本地或 API 金鑰時，寫成 `python -m pip install https://github.com/ChouYangEn/ntu_easy_llm/releases/download/ntu_easy_llm-0.6.0a3/ntu_easy_llm-0.6.0a3-py3-none-any.whl`（不用引號）。
    - 已經從 [Releases](https://github.com/ChouYangEn/ntu_easy_llm/releases) 下載好 `.whl` 檔：把檔案放進這個資料夾，改打 `python -m pip install ".\ntu_easy_llm-0.6.0a3-py3-none-any.whl[llop,subscriptions]"`（`[...]` 照上表改）。詳見 [GETTING_STARTED 第 4 節](GETTING_STARTED.md#4-安裝)。
-   - `ntu_easy_llm` 這個字「無法辨識」：提示字前面沒有 `(.venv)`，回到步驟 3 啟用虛擬環境。也可以改打 `python -m ntu_easy_llm.cli -V`，之後的指令都可以把 `ntu_easy_llm` 換成 `python -m ntu_easy_llm.cli`。
+   - `isd_easy_llm_apikey` 這個字「無法辨識」：提示字前面沒有 `(.venv)`，回到步驟 3 啟用虛擬環境。也可以改打 `python -m isd_easy_llm_apikey.cli -V`，之後的指令都可以把 `isd_easy_llm_apikey` 換成 `python -m isd_easy_llm_apikey.cli`。
 
 ### 步驟 5：看有哪些來源可以用
 
@@ -174,7 +183,7 @@
 2. **打什麼**：
 
    ```powershell
-   ntu_easy_llm catalog
+   isd_easy_llm_apikey catalog
    ```
 
 3. **會看到什麼**：一棵樹。每一行是一個來源，後面寫 `[可用]` 或 `[不可用: 原因]`，最後是能不能用工具。下面只節錄幾行（實際會列出全部來源）：
@@ -191,13 +200,13 @@
    ```
 
    每一行最前面那串（例如 `local/lmstudio`）就是等一下設定檔裡 `source` 要填的字。
-4. **不是這樣怎麼辦**：你要用的來源寫 `[不可用: 要先安裝 ntu_easy_llm[...]…]`，例如：
+4. **不是這樣怎麼辦**：你要用的來源寫 `[不可用: 要先安裝 …]`，例如：
 
    ```
-   remote/api_key/llop  llmop（本地模型發布服務）  [不可用: 要先安裝 ntu_easy_llm[llop]]  [工具：看伺服器與模型]
+   remote/api_key/llop  llmop（本地模型發布服務）  [不可用: 要先安裝 llmop 的 SDK（從 llmop 的 GitHub release 手動安裝 wheel）]  [工具：看伺服器與模型]
    ```
 
-   照方括號裡的名字回到步驟 4，把它加進 `[...]` 重裝一次。想看英文：`ntu_easy_llm catalog --locale en`。
+   照方括號裡的名字回到步驟 4，把它加進 `[...]` 重裝一次。想看英文：`isd_easy_llm_apikey catalog --locale en`。
 
 ### 步驟 6：寫設定檔
 
@@ -328,11 +337,11 @@
 
 ### 步驟 7：（本地 LM Studio）找出模型名稱、確認連得上
 
-1. **做什麼**：先打開 LM Studio、載入模型、打開它的本機伺服器（在 LM Studio 的開發者分頁，畫面會顯示網址與埠號）。再讓 ntu_easy_llm 列出模型名稱。
+1. **做什麼**：先打開 LM Studio、載入模型、打開它的本機伺服器（在 LM Studio 的開發者分頁，畫面會顯示網址與埠號）。再讓 isd_easy_llm_apikey 列出模型名稱。
 2. **打什麼**：
 
    ```powershell
-   ntu_easy_llm models --config profiles.json --profile lmstudio
+   isd_easy_llm_apikey models --config profiles.json --profile lmstudio
    ```
 
 3. **會看到什麼**：每行一個模型名稱，已載入的後面有 `[loaded]`，例如：
@@ -344,7 +353,7 @@
    把你要用的那個名字，填回 `profiles.json` 裡 `lmstudio` 的 `"model"`（`notepad profiles.json` 改完存檔）。然後確認連得上：
 
    ```powershell
-   ntu_easy_llm probe --config profiles.json --profile lmstudio
+   isd_easy_llm_apikey probe --config profiles.json --profile lmstudio
    ```
 
    成功會印出 `ok` 開頭的一行，例如 `ok (0.05s); 1 model(s) listed`（秒數和數量每台不同）。
@@ -369,7 +378,7 @@
 
 ### 步驟 9：（llmop）確認 llmop 設定檔在
 
-1. **做什麼**：llmop 的 key 與連結不放在 ntu_easy_llm 的設定檔，而是放在 llmop 自己的設定檔。先確認它在。
+1. **做什麼**：llmop 的 key 與連結不放在 isd_easy_llm_apikey 的設定檔，而是放在 llmop 自己的設定檔。先確認它在。
 2. **打什麼**：
 
    ```powershell
@@ -394,7 +403,7 @@
 2. **打什麼**：
 
    ```powershell
-   ntu_easy_llm probe --config profiles.json --profile claude_sub
+   isd_easy_llm_apikey probe --config profiles.json --profile claude_sub
    ```
 
 3. **會看到什麼**：
@@ -405,7 +414,7 @@
 
    意思是「找到官方工具了；有沒有登入，要真的送一句話才知道」。
 4. **不是這樣怎麼辦**：
-   - `config error: profile claude_sub: remote/subscription/claude is not usable here: 要先安裝 ntu_easy_llm[claude-login]…`：步驟 4 沒有加對應的 extras。
+   - `config error: profile claude_sub: remote/subscription/claude is not usable here: …`：0.6 是步驟 4 沒有加對應的 extras；0.7 是還沒裝 `isd_easy_llm_subscription`（訊息會寫「要先安裝 isd_easy_llm_subscription」）。
    - `failed [connection] …: claude: the official CLI was not found on this machine`：官方工具沒裝，照 ClaudeLogin 的教學裝好、登入。
 
 ### 步驟 11：問一句話
@@ -414,7 +423,7 @@
 2. **打什麼**（`lmstudio` 換成你要用的那組名字）：
 
    ```powershell
-   ntu_easy_llm chat --config profiles.json --profile lmstudio "用一句話介紹你自己"
+   isd_easy_llm_apikey chat --config profiles.json --profile lmstudio "用一句話介紹你自己"
    ```
 
 3. **會看到什麼**：等一下，印出模型的回答，然後回到提示字。想邊收邊印，在最後加 `--stream`。
@@ -484,7 +493,7 @@
    記得把 `1234`、`example-model`、`tiny` 這些照步驟 6 的表格改成你的。然後用 `--chain` 跑：
 
    ```powershell
-   ntu_easy_llm chat --config profiles.json --chain backup "用一句話介紹你自己"
+   isd_easy_llm_apikey chat --config profiles.json --chain backup "用一句話介紹你自己"
    ```
 
 3. **會看到什麼**：
@@ -512,12 +521,12 @@
 放環境變數（步驟 8），設定檔只寫 `"api_key_env": "變數名"`。寫程式的人也可以用 `"secret": "<scheme>:<名稱>"` 接自己的保管箱，見 README。
 
 **llmop 的 key 放哪？**
-放在 llmop 自己的設定檔（`llmop client add-plain`，或加密的 `prepare` → `add` 建的），ntu_easy_llm 的設定檔只寫 `"llop_profile": "名字"`。
+放在 llmop 自己的設定檔（`llmop client add-plain`，或加密的 `prepare` → `add` 建的），isd_easy_llm_apikey 的設定檔只寫 `"llop_profile": "名字"`。
 
 **我想在 Python 程式裡用，不是用指令？**
 
 ```python
-from ntu_easy_llm import load_profiles
+from isd_easy_llm_apikey import load_profiles
 
 llm = load_profiles("profiles.json").adapter("lmstudio")   # 換成你的 profile 名字
 print(llm.chat([{"role": "user", "content": "你好"}]).text)

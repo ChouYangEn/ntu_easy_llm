@@ -9,7 +9,24 @@ GitHub：<https://github.com/ChouYangEn/ntu_easy_llm> · 下載（Releases）：
 
 ## [Unreleased]
 
+## [0.7.0a1] - 2026-12-08
+
 ### Changed
+- **Package renamed** from `ntu_easy_llm` to **`isd_easy_llm_apikey`**: distribution name `isd-easy-llm-apikey`, import name `isd_easy_llm_apikey`, console script `isd_easy_llm_apikey`. The package now does one job: calling LLMs with API keys (and local servers). It is one of three LLM projects: API keys (this one), subscription logins (`isd_easy_llm_subscription`) and local models (llmop).
+- **The old name still works**: `import ntu_easy_llm` (and every `ntu_easy_llm.<sub>`) gives the very same module objects as `isd_easy_llm_apikey` (one adapter registry, one set of exception classes) and emits a `DeprecationWarning`; the `ntu_easy_llm` console script is kept. Planned for removal in 0.8.
+- Unchanged on purpose: the data folder `~/.ntu_easy_llm/` (sessions, cache, chats), the source ids (`remote/api_key/llop`, `remote/subscription/{claude,github_copilot,chatgpt}`), the `llop_profile` field and the profile file format. The GitHub repo has **not** been renamed yet; URLs still point at `github.com/ChouYangEn/ntu_easy_llm`.
+- **Entry point group renamed** to `isd_easy_llm_apikey.adapters` (`ENTRY_POINT_GROUP`). The old group `ntu_easy_llm.adapters` is still read (`LEGACY_ENTRY_POINT_GROUPS`); when both name the same source, the new group wins.
+- The catalog keeps the three `remote/subscription/*` leaves; whether they are usable depends only on whether some package registered an adapter. Without one the reason is "要先安裝 isd_easy_llm_subscription（它會自己登記這個來源）" / "install isd_easy_llm_subscription first (it registers this source itself)".
+- The llmop source's install hint (catalog and `adapters/llop.py`) now says to install the llmop SDK wheel by hand; `SourceNode.extra` is `""` for every built-in source. **Transitional**: the llop adapter stays here for now and is meant to move into llmop itself (registered through `isd_easy_llm_apikey.adapters`).
+
+### Removed
+- **BREAKING: the extras `llop`, `claude-login`, `copilot`, `chatgpt` and `subscriptions`** (they were direct-URL requirements, which PyPI does not accept) **and the built-in subscription adapters** (`adapters/subscription.py`). Migration:
+  - subscription sources: install **isd_easy_llm_subscription** (<https://github.com/ChouYangEn/isd_easy_llm_subscription>, the merge of ClaudeLogin, GithubCopilotLogin and ChatGPTLogin) from its source or its GitHub release wheel. It registers `remote/subscription/{claude,github_copilot,chatgpt}` itself through the entry point group; profiles and source paths do not change.
+  - llmop: install the llmop SDK yourself from the llmop GitHub release wheel (`pip install "<wheel URL>[sdk]"`) or a checkout (`pip install -e "<llmop checkout>[sdk]"`).
+  - `pip install "ntu_easy_llm[subscriptions]"`-style commands no longer work from 0.7 on. Old releases (≤ 0.6.0a5) and their extras are unchanged.
+- Tests that moved with the adapters: `tests/test_subscription_adapters.py` and `tests/test_extras.py` (now in isd_easy_llm_subscription as `tests/test_apikey_bridge.py`). New: `tests/test_compat_shim.py`, `tests/test_decoupling.py`.
+
+### Changed (carried over from Unreleased)
 - **GitHub account renamed**: every repo URL, `gh -R` example and release-wheel URL in `pyproject.toml` (extras `llop`, `claude-login`, `copilot`, `chatgpt`, `subscriptions`), README, docs and tests now use the new account name `ChouYangEn`. The old name only works through GitHub's redirect, which stops working if someone registers it. The pinned versions are unchanged (`[llop]` still pins llmop 0.4.0a3). `tests/test_github_owner.py` keeps the old name out of tracked files.
 - Docs and the catalog's labels and help text now call the local-model relay project **llmop** (was "LLOP"). Identifiers are unchanged for compatibility: the source id `remote/api_key/llop`, the extra `llop`, the `llop_profile` field and the adapter module `adapters/llop.py`.
 
