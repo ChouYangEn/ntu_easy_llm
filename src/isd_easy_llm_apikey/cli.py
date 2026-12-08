@@ -1,15 +1,15 @@
-"""Command line: ``ntu_easy_llm``.
+"""Command line: ``isd_easy_llm_apikey``.
 
 ::
 
-    ntu_easy_llm -V | --version
-    ntu_easy_llm catalog [--json] [--locale zh-TW|en]
-    ntu_easy_llm models --config FILE [--profile P] [--json]
-    ntu_easy_llm probe  --config FILE [--profile P] [--send] [--json]
-    ntu_easy_llm chat   --config FILE [--profile P] [--system TEXT] [--max-tokens N]
+    isd_easy_llm_apikey -V | --version
+    isd_easy_llm_apikey catalog [--json] [--locale zh-TW|en]
+    isd_easy_llm_apikey models --config FILE [--profile P] [--json]
+    isd_easy_llm_apikey probe  --config FILE [--profile P] [--send] [--json]
+    isd_easy_llm_apikey chat   --config FILE [--profile P] [--system TEXT] [--max-tokens N]
                         [--temperature T] [--stream] [--chain C] "text"
 
-``--config`` is a profiles file (JSON, or YAML with ``ntu_easy_llm[yaml]``);
+``--config`` is a profiles file (JSON, or YAML with ``isd_easy_llm_apikey[yaml]``);
 ``--profile`` defaults to the file's ``default``. Keys come from the
 environment variables / secret references the file names — never from the
 command line. ``chat`` runs one profile, or with ``--chain`` a waterfall chain
@@ -35,7 +35,7 @@ def _out(text: str = "", *, err: bool = False, end: str = "\n") -> None:
 
 
 def _parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="ntu_easy_llm", description="ntu_easy_llm command line")
+    p = argparse.ArgumentParser(prog="isd_easy_llm_apikey", description="isd_easy_llm_apikey command line")
     p.add_argument("-V", "--version", action="store_true", help="show the version")
     sub = p.add_subparsers(dest="command")
 

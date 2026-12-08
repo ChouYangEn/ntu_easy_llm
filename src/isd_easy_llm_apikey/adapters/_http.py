@@ -199,7 +199,7 @@ class HttpAdapter:
     """Common part of every HTTP adapter. Subclasses set the class attributes and implement
     ``_chat`` and ``_list``."""
 
-    #: provider name for :func:`~ntu_easy_llm.errors.classify` and messages
+    #: provider name for :func:`~isd_easy_llm_apikey.errors.classify` and messages
     provider: str = ""
     #: default ``base_url`` when the profile has none (``None`` → base_url is required)
     default_base_url: str | None = None

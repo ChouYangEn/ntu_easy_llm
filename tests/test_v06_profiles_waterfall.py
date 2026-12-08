@@ -5,12 +5,12 @@ import json
 
 import pytest
 
-from ntu_easy_llm.errors import ConfigError, ErrorKind
-from ntu_easy_llm.profiles import Profile, SecretRef, load, looks_like_secret, make_secret_resolver
-from ntu_easy_llm.waterfall import (AttemptStarted, ChatResult, Exhausted, FallbackNeeded, FallbackRequired,
+from isd_easy_llm_apikey.errors import ConfigError, ErrorKind
+from isd_easy_llm_apikey.profiles import Profile, SecretRef, load, looks_like_secret, make_secret_resolver
+from isd_easy_llm_apikey.waterfall import (AttemptStarted, ChatResult, Exhausted, FallbackNeeded, FallbackRequired,
                                     PendingFallback, Switched, WaterfallExhausted, WaterfallPolicy,
                                     event_from_record, switch_notice)
-from ntu_easy_llm.agent import ChatReply, LLMHTTPError
+from isd_easy_llm_apikey.agent import ChatReply, LLMHTTPError
 
 FAKE_KEY = "sk-" + "A1b2C3d4" * 4          # built at runtime so no key-shaped literal sits in the repo
 
@@ -75,7 +75,7 @@ def test_yaml_without_pyyaml_gives_install_hint(tmp_path, monkeypatch):
     monkeypatch.setattr(builtins, "__import__", fake_import)
     y = tmp_path / "llm.yml"
     y.write_text("version: 1\n", encoding="utf-8")
-    with pytest.raises(ConfigError, match=r"ntu_easy_llm\[yaml\]"):
+    with pytest.raises(ConfigError, match=r"isd_easy_llm_apikey\[yaml\]"):
         load(y)
 
 

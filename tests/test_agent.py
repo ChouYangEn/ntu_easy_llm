@@ -1,4 +1,4 @@
-"""Offline tests for the agent API (ntu_easy_llm.agent). No network: a fake
+"""Offline tests for the agent API (isd_easy_llm_apikey.agent). No network: a fake
 requests-style session records what would have been sent."""
 from __future__ import annotations
 
@@ -6,9 +6,9 @@ import json
 
 import pytest
 
-import ntu_easy_llm as L
-from ntu_easy_llm import agent
-from ntu_easy_llm.agent import (ChatReply, LLMConnectionError, LLMHTTPError, LLMResponseError, Tool, ToolCall,
+import isd_easy_llm_apikey as L
+from isd_easy_llm_apikey import agent
+from isd_easy_llm_apikey.agent import (ChatReply, LLMConnectionError, LLMHTTPError, LLMResponseError, Tool, ToolCall,
                                 chat, probe)
 
 TOOL = Tool("money_add", "Record an expense",
@@ -55,7 +55,7 @@ HISTORY = [
 # --------------------------------------------------------------------------- #
 
 def test_version_bumped_and_agent_reachable_lazily():
-    assert L.__version__ == "0.6.0a5"
+    assert L.__version__ == "0.7.0a1"
     assert L.agent is agent
     # the old public surface is untouched
     for name in ("ask", "ask_chatgpt", "ask_gemini", "ask_anthropic", "LLMSession", "KeyMaterial"):
@@ -65,7 +65,7 @@ def test_version_bumped_and_agent_reachable_lazily():
 def test_importing_agent_does_not_load_provider_sdks():
     import subprocess
     import sys
-    code = ("import sys, ntu_easy_llm.agent as a; "
+    code = ("import sys, isd_easy_llm_apikey.agent as a; "
             "print(any(m in sys.modules for m in ('openai', 'anthropic', 'google.genai')))")
     out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
     assert out.stdout.strip() == "False"

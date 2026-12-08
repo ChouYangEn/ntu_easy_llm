@@ -1,8 +1,8 @@
 #!/usr/bin/env python
-"""ntu_easy_llm — 部署煙霧測試 (smoke test)
+"""isd_easy_llm_apikey — 部署煙霧測試 (smoke test)
 
 一個檔案就能確認整包 API 是否「接線正確 + 真的能用」。把這支檔案複製到
-**安裝了 ntu_easy_llm 的另一個專案**裡執行，即可在部署前快速體檢。
+**安裝了 isd_easy_llm_apikey 的另一個專案**裡執行，即可在部署前快速體檢。
 
 兩段式測試
 ==========
@@ -35,12 +35,12 @@ from types import SimpleNamespace
 
 # --- 讓本檔在「已安裝套件」與「repo 內 (未安裝，用 ./src)」兩種情境都能跑 ----
 try:
-    import ntu_easy_llm  # noqa: F401  下游專案 pip install 後就是這樣用
+    import isd_easy_llm_apikey  # noqa: F401  下游專案 pip install 後就是這樣用
 except ModuleNotFoundError:
     _src = Path(__file__).resolve().parent.parent / "src"
     if _src.is_dir():
         sys.path.insert(0, str(_src))
-    import ntu_easy_llm  # noqa: F401
+    import isd_easy_llm_apikey  # noqa: F401
 
 
 # =============================================================================
@@ -145,7 +145,7 @@ def offline_tests() -> None:
 
     # --- 版本與公開名稱 ---
     def _version():
-        v = ntu_easy_llm.__version__
+        v = isd_easy_llm_apikey.__version__
         assert isinstance(v, str) and v, "版本字串應為非空 str"
         return f"v{v}"
 
@@ -153,21 +153,21 @@ def offline_tests() -> None:
 
     def _all_importable():
         missing = []
-        for name in ntu_easy_llm.__all__:
+        for name in isd_easy_llm_apikey.__all__:
             if name == "__version__":
                 continue
             try:
-                getattr(ntu_easy_llm, name)
+                getattr(isd_easy_llm_apikey, name)
             except Exception as e:  # noqa: BLE001
                 missing.append(f"{name} ({e})")
         assert not missing, f"無法取得：{missing}"
-        return f"{len(ntu_easy_llm.__all__) - 1} 個公開名稱全部可載入"
+        return f"{len(isd_easy_llm_apikey.__all__) - 1} 個公開名稱全部可載入"
 
     check("__all__ 列出的每個公開名稱皆可 lazy 載入", _all_importable)
 
     # --- response parsers (用假物件，不連網) ---
     def _parsers():
-        from ntu_easy_llm import (
+        from isd_easy_llm_apikey import (
             parse_anthropic_response,
             parse_gemini_response,
             parse_openai_completion,
@@ -189,7 +189,7 @@ def offline_tests() -> None:
 
     # --- 金鑰加解密：用真實 .env 探索路徑 (假金鑰) ---
     def _key_roundtrip():
-        from ntu_easy_llm import KeyMaterial, aes_encrypt, load_api_key
+        from isd_easy_llm_apikey import KeyMaterial, aes_encrypt, load_api_key
 
         plain_secret = "sk-plain-FAKE-123"
         aes_secret = "sk-aes-FAKE-456"
@@ -212,8 +212,8 @@ def offline_tests() -> None:
 
     def _rsa_roundtrip():
         # RSA PEM 含換行，不適合塞 .env；直接測策略 + encrypt/decrypt 對稱性
-        from ntu_easy_llm import rsa_encrypt
-        from ntu_easy_llm.core.cryptions import RSADecryptStrategy
+        from isd_easy_llm_apikey import rsa_encrypt
+        from isd_easy_llm_apikey.core.cryptions import RSADecryptStrategy
         from cryptography.hazmat.primitives import serialization
         from cryptography.hazmat.primitives.asymmetric import rsa
 
@@ -241,7 +241,7 @@ def offline_tests() -> None:
 
     def _lazy_resolve():
         # 建構不該讀 .env / 不該丟錯；要到 resolve() 才真的去找 key
-        from ntu_easy_llm import KeyMaterial
+        from isd_easy_llm_apikey import KeyMaterial
         with tempfile.TemporaryDirectory() as td:
             d = Path(td)
             _write_env(d, {"exists": "v"})
@@ -259,7 +259,7 @@ def offline_tests() -> None:
 
     # --- Session 存檔 / 讀回 / 壓縮 (用 stub 取代真實 API 呼叫) ---
     def _session_persist():
-        from ntu_easy_llm import LLMSession
+        from isd_easy_llm_apikey import LLMSession
         s = LLMSession("chatgpt", model_name="gpt-4.1")
         s._dispatch = lambda messages: "stub-reply"  # 攔截真實呼叫
         s.ask("hi")
@@ -277,7 +277,7 @@ def offline_tests() -> None:
     check("LLMSession.save / resume 往返保真", _session_persist)
 
     def _session_compress():
-        from ntu_easy_llm import LLMSession
+        from isd_easy_llm_apikey import LLMSession
         s = LLMSession("anthropic")
         s._dispatch = lambda messages: "summary-or-reply"
         for i in range(6):
@@ -291,7 +291,7 @@ def offline_tests() -> None:
     check("LLMSession.compress_history 壓縮邏輯正確", _session_compress)
 
     def _session_async():
-        from ntu_easy_llm import LLMSession
+        from isd_easy_llm_apikey import LLMSession
         s = LLMSession("gemini")
         s._dispatch = lambda messages: "async-reply"  # 攔截真實呼叫
         box: dict = {}
@@ -306,7 +306,7 @@ def offline_tests() -> None:
     check("LLMSession.ask_async (背景執行緒 + callback)", _session_async)
 
     def _response_cache():
-        from ntu_easy_llm import ResponseCache
+        from isd_easy_llm_apikey import ResponseCache
         with tempfile.TemporaryDirectory() as td:
             c = ResponseCache("smoke", cache_dir=td)
             k = c.make_key("chatgpt", "gpt-4.1", "hi")
@@ -322,7 +322,7 @@ def offline_tests() -> None:
 
     # --- Adapter 建構 (帶假金鑰，不呼叫 .ask 不連網) ---
     def _adapters_construct():
-        from ntu_easy_llm import (
+        from isd_easy_llm_apikey import (
             AnthropicAdapter,
             ChatGPTAdapter,
             GeminiAdapter,
@@ -341,7 +341,7 @@ def offline_tests() -> None:
 
     # --- 錯誤處理 ---
     def _error_handling():
-        from ntu_easy_llm import LLMSession, ask
+        from isd_easy_llm_apikey import LLMSession, ask
         for bad in ("nope", ""):
             try:
                 LLMSession(bad)
@@ -374,7 +374,7 @@ _TINY_PROMPT = "Reply with exactly one word: OK"
 
 
 def _available_providers(only: str | None) -> list[str]:
-    from ntu_easy_llm import load_api_key
+    from isd_easy_llm_apikey import load_api_key
     out = []
     for p in ("chatgpt", "gemini", "anthropic"):
         if only and p != only:
@@ -402,7 +402,7 @@ def live_tests(only: str | None, web: bool) -> None:
 
     print(f"{_DIM}  偵測到金鑰：{', '.join(providers)}{_RESET}")
 
-    import ntu_easy_llm as L
+    import isd_easy_llm_apikey as L
 
     ask_blocking = {
         "chatgpt": L.ask_chatgpt,
@@ -504,7 +504,7 @@ def _check_async(async_fn, model) -> str:
 
 
 def _check_session_memory(provider: str) -> str:
-    import ntu_easy_llm as L
+    import isd_easy_llm_apikey as L
     model = _LIVE_MODELS[provider]
     s = L.LLMSession(provider, model_name=model)
     s.ask("我的幸運數字是 42，請記住。")
@@ -523,7 +523,7 @@ def _check_session_memory(provider: str) -> str:
 # =============================================================================
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="ntu_easy_llm 部署煙霧測試")
+    parser = argparse.ArgumentParser(description="isd_easy_llm_apikey 部署煙霧測試")
     parser.add_argument("--live", action="store_true",
                         help="額外對有金鑰的平台實際發送請求 (需 .env，會花 token)")
     parser.add_argument("--only", choices=["chatgpt", "gemini", "anthropic"],
@@ -532,7 +532,7 @@ def main() -> int:
                         help="線上段額外測 web_search (較慢/較貴)")
     args = parser.parse_args()
 
-    print(f"ntu_easy_llm smoke test  ({Path(ntu_easy_llm.__file__).parent})")
+    print(f"isd_easy_llm_apikey smoke test  ({Path(isd_easy_llm_apikey.__file__).parent})")
 
     offline_tests()
     if args.live:

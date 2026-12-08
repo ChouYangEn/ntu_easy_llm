@@ -1,6 +1,6 @@
 """Test script for listing all available models from API providers."""
-from ntu_easy_llm import load_api_key
-from ntu_easy_llm import list_chatgpt_models, list_gemini_models, list_anthropic_models
+from isd_easy_llm_apikey import load_api_key
+from isd_easy_llm_apikey import list_chatgpt_models, list_gemini_models, list_anthropic_models
 
 if __name__ == "__main__":
     print("=== Available ChatGPT Models ===")

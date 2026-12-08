@@ -1,6 +1,6 @@
-from src.ntu_easy_llm.core.cryptions import KeyMaterial, EnvKeyProvider  ## not yet api release final check
-from src.ntu_easy_llm.core.cryptions import PlainTextStrategy, AESDecryptStrategy, RSADecryptStrategy  ## not yet api release final check
-from src.ntu_easy_llm import GeminiAdapter, ChatGPTAdapter, AnthropicAdapter
+from src.isd_easy_llm_apikey.core.cryptions import KeyMaterial, EnvKeyProvider  ## not yet api release final check
+from src.isd_easy_llm_apikey.core.cryptions import PlainTextStrategy, AESDecryptStrategy, RSADecryptStrategy  ## not yet api release final check
+from src.isd_easy_llm_apikey import GeminiAdapter, ChatGPTAdapter, AnthropicAdapter
 
 if __name__ == "__main__":
     prompt = "How are you?"

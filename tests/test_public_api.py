@@ -11,7 +11,7 @@ from types import SimpleNamespace
 
 import pytest
 
-import ntu_easy_llm as L
+import isd_easy_llm_apikey as L
 
 
 # --------------------------------------------------------------------------- #
@@ -86,7 +86,7 @@ def test_load_api_key_and_plain_aes_roundtrip(tmp_path, monkeypatch):
 def test_rsa_roundtrip(tmp_path, monkeypatch):
     from cryptography.hazmat.primitives import serialization
     from cryptography.hazmat.primitives.asymmetric import rsa
-    from ntu_easy_llm.core.cryptions import RSADecryptStrategy
+    from isd_easy_llm_apikey.core.cryptions import RSADecryptStrategy
 
     priv = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     pub_pem = priv.public_key().public_bytes(
@@ -216,7 +216,7 @@ def test_response_cache_make_key_is_stable_and_distinct():
 @pytest.fixture
 def stub_chatgpt(monkeypatch):
     """Make ask_many's chatgpt path echo the prompt; count calls."""
-    from ntu_easy_llm.core import utils
+    from isd_easy_llm_apikey.core import utils
 
     calls = {"n": 0}
 
@@ -251,7 +251,7 @@ def test_ask_many_uses_cache_to_skip_calls(stub_chatgpt, tmp_path):
 
 
 def test_ask_many_retries_then_succeeds(monkeypatch):
-    from ntu_easy_llm.core import utils
+    from isd_easy_llm_apikey.core import utils
 
     attempts = {"n": 0}
 

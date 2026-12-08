@@ -1,16 +1,16 @@
 """The adapter contract and registry (added in 0.6).
 
 An *adapter* talks to one source (``local/ollama``, ``remote/api_key/openai``,
-…) for one :class:`~ntu_easy_llm.profiles.Profile`. Every adapter has the same
+…) for one :class:`~isd_easy_llm_apikey.profiles.Profile`. Every adapter has the same
 four methods, so callers — and the waterfall router, which wraps several
 adapters and is itself shaped like one — never special-case a provider.
 
 Contract every adapter keeps
 ----------------------------
-- ``chat`` takes neutral messages (:class:`~ntu_easy_llm.types.Message` or
-  0.5-style dicts) and returns a :class:`~ntu_easy_llm.types.ChatReply`
-  with ``finish`` filled in (see :func:`~ntu_easy_llm.types.normalize_finish`).
-- Every failure is an :class:`~ntu_easy_llm.agent.LLMError` whose ``kind`` is
+- ``chat`` takes neutral messages (:class:`~isd_easy_llm_apikey.types.Message` or
+  0.5-style dicts) and returns a :class:`~isd_easy_llm_apikey.types.ChatReply`
+  with ``finish`` filled in (see :func:`~isd_easy_llm_apikey.types.normalize_finish`).
+- Every failure is an :class:`~isd_easy_llm_apikey.agent.LLMError` whose ``kind`` is
   set and whose ``profile_id`` is the adapter's profile id.
 - Unsupported features: tools on a source whose ``capabilities().tools`` is
   ``False`` → ``LLMError(kind=TOOLS_UNSUPPORTED)``; images when ``vision`` is
@@ -29,7 +29,7 @@ Registry
 --------
 Built-in adapters are listed in ``_BUILTIN`` (``source -> "module:factory"``,
 imported on first use). Third-party packages register through the entry point
-group ``ntu_easy_llm.adapters``; the entry point *name* is the source path with
+group ``isd_easy_llm_apikey.adapters``; the entry point *name* is the source path with
 ``/`` or ``.`` as separator (``remote.api_key.example``), the *value* the
 factory. Code can also call :func:`register_adapter`.
 
@@ -56,7 +56,7 @@ __all__ = [
     "register_adapter", "unregister_adapter", "get_adapter", "adapter_status", "registered_sources",
 ]
 
-ENTRY_POINT_GROUP = "ntu_easy_llm.adapters"
+ENTRY_POINT_GROUP = "isd_easy_llm_apikey.adapters"
 
 
 @dataclass(frozen=True)
@@ -116,25 +116,25 @@ AdapterFactory = Callable[..., Adapter]
 
 # source path -> "module:attribute" (imported on first use)
 _BUILTIN: dict[str, str] = {
-    "remote/api_key/llop": "ntu_easy_llm.adapters.llop:from_profile",
-    "remote/subscription/claude": "ntu_easy_llm.adapters.subscription:claude",
-    "remote/subscription/github_copilot": "ntu_easy_llm.adapters.subscription:github_copilot",
-    "remote/subscription/chatgpt": "ntu_easy_llm.adapters.subscription:chatgpt",
+    "remote/api_key/llop": "isd_easy_llm_apikey.adapters.llop:from_profile",
+    "remote/subscription/claude": "isd_easy_llm_apikey.adapters.subscription:claude",
+    "remote/subscription/github_copilot": "isd_easy_llm_apikey.adapters.subscription:github_copilot",
+    "remote/subscription/chatgpt": "isd_easy_llm_apikey.adapters.subscription:chatgpt",
 
-    "local/fake": "ntu_easy_llm.adapters.fake:from_profile",
+    "local/fake": "isd_easy_llm_apikey.adapters.fake:from_profile",
 }
 
 # HTTP adapters (standard library only; the classes are their own factories)
 _BUILTIN.update({
-    "local/lmstudio": "ntu_easy_llm.adapters.openai_style:LMStudioAdapter",
-    "local/ollama": "ntu_easy_llm.adapters.ollama:OllamaAdapter",
-    "local/vllm": "ntu_easy_llm.adapters.openai_style:VLLMAdapter",
-    "local/llamacpp": "ntu_easy_llm.adapters.openai_style:LlamaCppAdapter",
-    "local/openai_compatible": "ntu_easy_llm.adapters.openai_style:LocalOpenAICompatibleAdapter",
-    "remote/api_key/openai": "ntu_easy_llm.adapters.openai_style:OpenAIAdapter",
-    "remote/api_key/anthropic": "ntu_easy_llm.adapters.anthropic:AnthropicAdapter",
-    "remote/api_key/gemini": "ntu_easy_llm.adapters.openai_style:GeminiAdapter",
-    "remote/api_key/openai_compatible": "ntu_easy_llm.adapters.openai_style:OpenAICompatibleAdapter",
+    "local/lmstudio": "isd_easy_llm_apikey.adapters.openai_style:LMStudioAdapter",
+    "local/ollama": "isd_easy_llm_apikey.adapters.ollama:OllamaAdapter",
+    "local/vllm": "isd_easy_llm_apikey.adapters.openai_style:VLLMAdapter",
+    "local/llamacpp": "isd_easy_llm_apikey.adapters.openai_style:LlamaCppAdapter",
+    "local/openai_compatible": "isd_easy_llm_apikey.adapters.openai_style:LocalOpenAICompatibleAdapter",
+    "remote/api_key/openai": "isd_easy_llm_apikey.adapters.openai_style:OpenAIAdapter",
+    "remote/api_key/anthropic": "isd_easy_llm_apikey.adapters.anthropic:AnthropicAdapter",
+    "remote/api_key/gemini": "isd_easy_llm_apikey.adapters.openai_style:GeminiAdapter",
+    "remote/api_key/openai_compatible": "isd_easy_llm_apikey.adapters.openai_style:OpenAICompatibleAdapter",
 })
 
 _LOCK = threading.RLock()
@@ -236,9 +236,9 @@ def get_adapter(profile: Profile, *, http: Any = None, resolve_secret: Callable[
     ``http`` is an injectable transport for tests (its shape is up to the
     adapter family; the HTTP adapters accept a requests-style session).
     ``resolve_secret`` / ``environ`` are combined into the resolver the
-    adapter uses for ``profile.secret`` (see :func:`~ntu_easy_llm.profiles.make_secret_resolver`).
+    adapter uses for ``profile.secret`` (see :func:`~isd_easy_llm_apikey.profiles.make_secret_resolver`).
 
-    Raises :class:`~ntu_easy_llm.errors.AdapterNotFound` when no adapter
+    Raises :class:`~isd_easy_llm_apikey.errors.AdapterNotFound` when no adapter
     exists for the source or its ``check`` says it cannot run here.
     """
     found = _lookup(profile.source)

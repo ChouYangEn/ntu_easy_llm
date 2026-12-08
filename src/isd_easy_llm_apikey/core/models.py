@@ -2,7 +2,7 @@
 
 Import these in your own code for IDE auto-complete and type checking:
 
-    from ntu_easy_llm import ChatGPTModel, GeminiModel, AnthropicModel
+    from isd_easy_llm_apikey import ChatGPTModel, GeminiModel, AnthropicModel
 """
 from typing import Literal, Union
 

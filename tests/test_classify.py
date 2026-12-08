@@ -1,12 +1,12 @@
-"""Per-provider error rules (ntu_easy_llm.adapters.classifiers via errors.classify). Offline, pure functions."""
+"""Per-provider error rules (isd_easy_llm_apikey.adapters.classifiers via errors.classify). Offline, pure functions."""
 from __future__ import annotations
 
 import json
 
 import pytest
 
-from ntu_easy_llm.agent import LLMHTTPError
-from ntu_easy_llm.errors import ErrorKind, classify, register_classifier
+from isd_easy_llm_apikey.agent import LLMHTTPError
+from isd_easy_llm_apikey.errors import ErrorKind, classify, register_classifier
 
 K = ErrorKind
 
@@ -102,7 +102,7 @@ def test_caller_rule_replaces_the_builtin_and_removal_falls_back_to_generic():
         register_classifier("openai", None)
     assert classify("openai", status=401)[0] is K.AUTH_INVALID          # generic rule
     # restore the built-in for the rest of the session
-    from ntu_easy_llm.adapters.classifiers import BUILTIN_CLASSIFIERS
+    from isd_easy_llm_apikey.adapters.classifiers import BUILTIN_CLASSIFIERS
     register_classifier("openai", BUILTIN_CLASSIFIERS["openai"])
     assert classify("openai", status=429, body="")[0] is K.RATE_LIMITED
 

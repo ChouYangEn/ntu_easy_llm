@@ -12,7 +12,7 @@ source                          class                          default base_url
 ``local/openai_compatible``     :class:`LocalOpenAICompatibleAdapter` (required)
 ==============================  =============================  ==========================
 
-Messages go through :func:`ntu_easy_llm.agent.to_openai_messages` (the same
+Messages go through :func:`isd_easy_llm_apikey.agent.to_openai_messages` (the same
 converter the 0.5 ``agent.chat`` uses; images become ``image_url`` data-URL
 parts). ``on_delta`` switches to ``stream: true`` and reads server-sent events;
 a server that ignores ``stream`` and answers with one JSON body still works

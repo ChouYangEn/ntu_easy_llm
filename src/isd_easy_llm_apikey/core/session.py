@@ -5,7 +5,7 @@
 
 Quick start
 -----------
-    >>> from ntu_easy_llm import LLMSession
+    >>> from isd_easy_llm_apikey import LLMSession
 
     # --- new conversation ---
     >>> session = LLMSession("chatgpt")

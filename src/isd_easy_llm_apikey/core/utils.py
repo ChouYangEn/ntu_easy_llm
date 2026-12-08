@@ -198,7 +198,7 @@ def ask_chatgpt(
     password:
         AES password used to decrypt an encrypted API key stored in .env.
     cache:
-        Optional :class:`~ntu_easy_llm.ResponseCache`. When supplied, a cached
+        Optional :class:`~isd_easy_llm_apikey.ResponseCache`. When supplied, a cached
         answer is returned instead of calling the API; new answers are stored.
     cache_key:
         Optional caller-chosen key for the cache entry. Defaults to a hash of
@@ -256,7 +256,7 @@ def ask_gemini(
     web_search:
         When *True* activates Google Search grounding.
     cache:
-        Optional :class:`~ntu_easy_llm.ResponseCache` (see :func:`ask_chatgpt`).
+        Optional :class:`~isd_easy_llm_apikey.ResponseCache` (see :func:`ask_chatgpt`).
     cache_key:
         Optional caller-chosen cache key.
     """
@@ -298,7 +298,7 @@ def ask_anthropic(
     Parameters
     ----------
     cache:
-        Optional :class:`~ntu_easy_llm.ResponseCache` (see :func:`ask_chatgpt`).
+        Optional :class:`~isd_easy_llm_apikey.ResponseCache` (see :func:`ask_chatgpt`).
     cache_key:
         Optional caller-chosen cache key.
     """
@@ -405,7 +405,7 @@ def ask_many(
         ``on_result(index, prompt, answer)`` — called on a worker thread as each
         result arrives (useful for progress bars / incremental writing).
     cache:
-        Optional :class:`~ntu_easy_llm.ResponseCache`. Cached prompts are not
+        Optional :class:`~isd_easy_llm_apikey.ResponseCache`. Cached prompts are not
         re-sent; new answers are stored, and the cache is saved once at the end
         (so an interrupted run can resume).
     cache_keys:

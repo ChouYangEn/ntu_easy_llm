@@ -9,14 +9,14 @@ import types
 
 import pytest
 
-from ntu_easy_llm.adapters import FakeAdapter, adapter_status, get_adapter
-from ntu_easy_llm.adapters.subscription import EXTRAS, PACKAGES, TOOLS_UNSUPPORTED_MESSAGE
-from ntu_easy_llm.agent import LLMError
-from ntu_easy_llm.catalog import find
-from ntu_easy_llm.errors import AdapterNotFound, ErrorKind
-from ntu_easy_llm.profiles import Profile
-from ntu_easy_llm.router import Router
-from ntu_easy_llm.types import ImagePart, Message
+from isd_easy_llm_apikey.adapters import FakeAdapter, adapter_status, get_adapter
+from isd_easy_llm_apikey.adapters.subscription import EXTRAS, PACKAGES, TOOLS_UNSUPPORTED_MESSAGE
+from isd_easy_llm_apikey.agent import LLMError
+from isd_easy_llm_apikey.catalog import find
+from isd_easy_llm_apikey.errors import AdapterNotFound, ErrorKind
+from isd_easy_llm_apikey.profiles import Profile
+from isd_easy_llm_apikey.router import Router
+from isd_easy_llm_apikey.types import ImagePart, Message
 
 PROVIDERS = ("claude", "github_copilot", "chatgpt")
 
@@ -88,7 +88,7 @@ def sub_profile(p, **kw):
 
 
 def test_import_does_not_load_login_packages():
-    code = ("import sys, ntu_easy_llm.adapters.subscription, ntu_easy_llm.catalog as c; c.catalog(); "
+    code = ("import sys, isd_easy_llm_apikey.adapters.subscription, isd_easy_llm_apikey.catalog as c; c.catalog(); "
             "assert not {'claude_subscription','github_copilot_login','chatgpt_login'} & set(sys.modules)")
     subprocess.run([sys.executable, "-c", code], check=True)
 
@@ -101,11 +101,11 @@ def test_not_installed_check(monkeypatch, p):
     monkeypatch.setattr(importlib.util, "find_spec", lambda n, *a: None if n == name else real(n, *a))
     extra = EXTRAS[p]
     ok, reason = adapter_status(f"remote/subscription/{p}")
-    assert not ok and pip_name in reason and f"ntu_easy_llm[{extra}]" in reason
+    assert not ok and pip_name in reason and f"isd_easy_llm_apikey[{extra}]" in reason
     with pytest.raises(AdapterNotFound):
         get_adapter(sub_profile(p))
     node = find(f"remote/subscription/{p}")
-    assert not node.available and f"ntu_easy_llm[{extra}]" in node.unavailable_reason and node.extra == extra
+    assert not node.available and f"isd_easy_llm_apikey[{extra}]" in node.unavailable_reason and node.extra == extra
 
 
 @pytest.mark.parametrize("p", PROVIDERS)
@@ -125,7 +125,7 @@ def test_catalog_marks_no_tools(logins, p):
 
 
 def test_catalog_tools_column_for_other_sources():
-    from ntu_easy_llm.catalog import leaves
+    from isd_easy_llm_apikey.catalog import leaves
     tools = {n.path: n.tools for n in leaves()}
     assert tools["remote/api_key/openai"] is True and tools["remote/api_key/anthropic"] is True
     assert tools["local/ollama"] is None and tools["remote/api_key/llop"] is None
@@ -133,7 +133,7 @@ def test_catalog_tools_column_for_other_sources():
 
 
 def test_cli_catalog_prints_chat_only(capsys):
-    from ntu_easy_llm.cli import main
+    from isd_easy_llm_apikey.cli import main
     assert main(["catalog"]) == 0
     lines = {ln.split()[0]: ln for ln in capsys.readouterr().out.splitlines() if ln.strip()}
     for p in PROVIDERS:
@@ -146,7 +146,7 @@ def test_cli_catalog_prints_chat_only(capsys):
 
 
 def test_catalog_extras_match_adapter():
-    from ntu_easy_llm import catalog as cat
+    from isd_easy_llm_apikey import catalog as cat
     assert cat._SUBSCRIPTION_EXTRA == EXTRAS
 
 

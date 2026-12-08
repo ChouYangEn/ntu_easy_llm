@@ -1,7 +1,7 @@
 """Error kinds shared by every adapter (added in 0.6).
 
-Every error raised by :mod:`ntu_easy_llm.agent` and by the 0.6 adapters is an
-:class:`~ntu_easy_llm.agent.LLMError` that carries:
+Every error raised by :mod:`isd_easy_llm_apikey.agent` and by the 0.6 adapters is an
+:class:`~isd_easy_llm_apikey.agent.LLMError` that carries:
 
 - ``kind``         one :class:`ErrorKind` — *what went wrong* in provider-neutral terms
 - ``retry_after``  seconds the server asked us to wait (``Retry-After``), or ``None``
@@ -15,7 +15,7 @@ another source".
 provider can add their own rules with :func:`register_classifier`; those run
 first and fall back to the generic rules when they return ``None``.
 
-This module must stay import-light: :mod:`ntu_easy_llm.agent` imports it, so it
+This module must stay import-light: :mod:`isd_easy_llm_apikey.agent` imports it, so it
 never imports ``agent`` at module level (the ``LLMError`` family is re-exported
 lazily, see ``__getattr__`` at the bottom).
 """
@@ -32,7 +32,7 @@ __all__ = [
     "ErrorKind", "DEFAULT_TRIGGERS", "UNTRIGGERABLE",
     "ConfigError", "AdapterNotFound",
     "classify", "kind_of", "parse_retry_after", "register_classifier", "describe_kind",
-    # re-exported lazily from ntu_easy_llm.agent / ntu_easy_llm.waterfall
+    # re-exported lazily from isd_easy_llm_apikey.agent / isd_easy_llm_apikey.waterfall
     "LLMError", "LLMHTTPError", "LLMConnectionError", "LLMResponseError",
     "FallbackRequired", "WaterfallExhausted",
 ]
@@ -148,7 +148,7 @@ _BUILTIN_LOADED = False
 
 
 def _ensure_builtin_classifiers() -> None:
-    """Register the built-in provider rules (``ntu_easy_llm.adapters.classifiers``) once.
+    """Register the built-in provider rules (``isd_easy_llm_apikey.adapters.classifiers``) once.
 
     Done lazily (this module must not import the adapters at import time) and
     before any caller registration takes effect, so a caller's own
@@ -348,6 +348,6 @@ def __getattr__(name: str) -> Any:
     if module is None:
         raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
     import importlib
-    value = getattr(importlib.import_module(f"ntu_easy_llm.{module}"), name)
+    value = getattr(importlib.import_module(f".{module}", __package__), name)
     globals()[name] = value
     return value

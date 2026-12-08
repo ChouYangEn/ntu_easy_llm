@@ -1,11 +1,11 @@
-"""Provider-specific error rules for :func:`ntu_easy_llm.errors.classify` (added in 0.6).
+"""Provider-specific error rules for :func:`isd_easy_llm_apikey.errors.classify` (added in 0.6).
 
-Each function here is registered with :func:`~ntu_easy_llm.errors.register_classifier`
+Each function here is registered with :func:`~isd_easy_llm_apikey.errors.register_classifier`
 under the provider name the HTTP adapters (and the 0.5 ``agent.chat``) pass to
 ``classify``. They run before the generic rules and return ``None`` to fall
 through to them, so they only *refine* the generic table.
 
-The built-in rules are loaded by :mod:`ntu_easy_llm.errors` the first time
+The built-in rules are loaded by :mod:`isd_easy_llm_apikey.errors` the first time
 ``classify`` or ``register_classifier`` runs, so a caller's own
 ``register_classifier("openai", ...)`` always wins over the built-in one.
 
@@ -203,7 +203,7 @@ def _gemini(*, status: int | None, body: str, headers: Mapping[str, str], exc: B
     return None
 
 
-#: provider name → rule function (registered lazily by ``ntu_easy_llm.errors``).
+#: provider name → rule function (registered lazily by ``isd_easy_llm_apikey.errors``).
 BUILTIN_CLASSIFIERS: dict[str, Callable[..., Any]] = {
     "openai": _openai,
     "anthropic": _anthropic,

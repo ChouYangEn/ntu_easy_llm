@@ -1,6 +1,6 @@
 """HTTP adapter for ``remote/api_key/anthropic`` (the Anthropic Messages API, ``/v1/messages``).
 
-Messages go through :func:`ntu_easy_llm.agent.to_anthropic_messages` (system
+Messages go through :func:`isd_easy_llm_apikey.agent.to_anthropic_messages` (system
 messages become the top-level ``system``; images become base64 ``image``
 blocks; consecutive tool results are merged into one user turn). ``stop``
 maps to ``stop_sequences``. ``max_tokens`` is required by the API: when

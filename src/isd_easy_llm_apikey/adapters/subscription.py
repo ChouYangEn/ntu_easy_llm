@@ -3,12 +3,12 @@
 ========================================  ========================  ==========================  ==========================
 source                                    login package (import)    pip name                    install
 ========================================  ========================  ==========================  ==========================
-``remote/subscription/claude``            ``claude_subscription``   ``claude-subscription``     ``ntu_easy_llm[claude-login]``
-``remote/subscription/github_copilot``    ``github_copilot_login``  ``github_copilot_login``    ``ntu_easy_llm[copilot]``
-``remote/subscription/chatgpt``           ``chatgpt_login``         ``chatgpt_login``           ``ntu_easy_llm[chatgpt]``
+``remote/subscription/claude``            ``claude_subscription``   ``claude-subscription``     ``isd_easy_llm_apikey[claude-login]``
+``remote/subscription/github_copilot``    ``github_copilot_login``  ``github_copilot_login``    ``isd_easy_llm_apikey[copilot]``
+``remote/subscription/chatgpt``           ``chatgpt_login``         ``chatgpt_login``           ``isd_easy_llm_apikey[chatgpt]``
 ========================================  ========================  ==========================  ==========================
 
-``ntu_easy_llm[subscriptions]`` installs all three. The extras pin each login
+``isd_easy_llm_apikey[subscriptions]`` installs all three. The extras pin each login
 package's GitHub release wheel by URL (they are not on PyPI; do not
 ``pip install`` the bare names).
 
@@ -55,7 +55,7 @@ PACKAGES: dict[str, tuple[str, str, str]] = {
     "chatgpt": ("chatgpt_login", "chatgpt_login", "find_codex"),
 }
 
-#: provider -> the ntu_easy_llm extra that installs its login package (``subscriptions`` installs all three)
+#: provider -> the isd_easy_llm_apikey extra that installs its login package (``subscriptions`` installs all three)
 EXTRAS: dict[str, str] = {"claude": "claude-login", "github_copilot": "copilot", "chatgpt": "chatgpt"}
 
 #: what a call with ``tools`` gets (kind ``tools_unsupported``)
@@ -85,8 +85,8 @@ def kind_from_login(exc: BaseException) -> ErrorKind:
 def _install_hint(provider: str) -> str:
     _, pip_name, _ = PACKAGES[provider]
     extra = EXTRAS[provider]
-    return (f"要先安裝 ntu_easy_llm[{extra}]（{pip_name} 套件）/ "
-            f"install ntu_easy_llm[{extra}] (the {pip_name} package) first")
+    return (f"要先安裝 isd_easy_llm_apikey[{extra}]（{pip_name} 套件）/ "
+            f"install isd_easy_llm_apikey[{extra}] (the {pip_name} package) first")
 
 
 def _check_for(provider: str) -> Callable[[], tuple[bool, str]]:

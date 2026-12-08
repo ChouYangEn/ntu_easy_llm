@@ -1,6 +1,6 @@
-"""0.6 adapters: one class per source family, all shaped like :class:`~ntu_easy_llm.adapters.base.Adapter`.
+"""0.6 adapters: one class per source family, all shaped like :class:`~isd_easy_llm_apikey.adapters.base.Adapter`.
 
-Not to be confused with the 0.4 ``ntu_easy_llm.LLMAdapter`` / ``ChatGPTAdapter``
+Not to be confused with the 0.4 ``isd_easy_llm_apikey.LLMAdapter`` / ``ChatGPTAdapter``
 family (SDK-based ``ask`` helpers), which is unchanged.
 """
 from __future__ import annotations

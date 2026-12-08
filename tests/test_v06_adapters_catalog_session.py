@@ -6,16 +6,16 @@ import threading
 
 import pytest
 
-from ntu_easy_llm.adapters import (Adapter, Capabilities, ModelInfo, ProbeResult, adapter_status, get_adapter,
+from isd_easy_llm_apikey.adapters import (Adapter, Capabilities, ModelInfo, ProbeResult, adapter_status, get_adapter,
                                    register_adapter, registered_sources, unregister_adapter)
-from ntu_easy_llm.adapters.fake import FakeAdapter, FakeScriptExhausted, fake_error
-from ntu_easy_llm.agent import ChatReply, LLMConnectionError, LLMError, LLMHTTPError, LLMResponseError
-from ntu_easy_llm.catalog import FIELD_KINDS, catalog, find, leaves, list_llop_profiles
-from ntu_easy_llm.conversation import ChatSession, JsonlSessionStore, MemorySessionStore, SessionStore
-from ntu_easy_llm.errors import AdapterNotFound, ErrorKind
-from ntu_easy_llm.profiles import Profile, load
-from ntu_easy_llm.types import ImagePart, Message
-from ntu_easy_llm.waterfall import Switched
+from isd_easy_llm_apikey.adapters.fake import FakeAdapter, FakeScriptExhausted, fake_error
+from isd_easy_llm_apikey.agent import ChatReply, LLMConnectionError, LLMError, LLMHTTPError, LLMResponseError
+from isd_easy_llm_apikey.catalog import FIELD_KINDS, catalog, find, leaves, list_llop_profiles
+from isd_easy_llm_apikey.conversation import ChatSession, JsonlSessionStore, MemorySessionStore, SessionStore
+from isd_easy_llm_apikey.errors import AdapterNotFound, ErrorKind
+from isd_easy_llm_apikey.profiles import Profile, load
+from isd_easy_llm_apikey.types import ImagePart, Message
+from isd_easy_llm_apikey.waterfall import Switched
 
 PNG = b"\x89PNG\r\n\x1a\nfake"
 USER = [{"role": "user", "content": "hi"}]
@@ -183,7 +183,7 @@ def test_catalog_availability_and_llop_extra(monkeypatch):
     import importlib.util
     assert llop.extra == "llop" and llop.available == (importlib.util.find_spec("llmop") is not None)
     if importlib.util.find_spec("llmop") is None:
-        assert "ntu_easy_llm[llop]" in llop.unavailable_reason
+        assert "isd_easy_llm_apikey[llop]" in llop.unavailable_reason
         assert list_llop_profiles() == []
     for path in ("local/ollama", "local/lmstudio", "local/vllm", "local/llamacpp", "local/openai_compatible",
                  "remote/api_key/openai", "remote/api_key/anthropic", "remote/api_key/gemini",

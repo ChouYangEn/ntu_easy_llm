@@ -6,7 +6,7 @@ accepted everywhere (``{"role": ..., "content": ...}``); :func:`as_message`
 converts either into a :class:`Message`.
 
 ``Tool``, ``ToolCall``, ``Usage`` and ``ChatReply`` are the very same classes as
-in :mod:`ntu_easy_llm.agent` (re-exported, not copies), so replies from the old
+in :mod:`isd_easy_llm_apikey.agent` (re-exported, not copies), so replies from the old
 ``agent.chat`` and from the new adapters are interchangeable.
 """
 from __future__ import annotations

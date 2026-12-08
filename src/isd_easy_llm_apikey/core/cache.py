@@ -16,7 +16,7 @@ Two ways to key an entry:
 
 Examples
 --------
-    >>> from ntu_easy_llm import ask_chatgpt, ResponseCache
+    >>> from isd_easy_llm_apikey import ask_chatgpt, ResponseCache
     >>> cache = ResponseCache("my_project")
     >>> ask_chatgpt("What is RAG?", cache=cache)         # calls the API, stores it
     >>> ask_chatgpt("What is RAG?", cache=cache)         # served from disk, no API

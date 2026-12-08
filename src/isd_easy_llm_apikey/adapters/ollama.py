@@ -10,7 +10,7 @@ It talks ``/v1`` (OpenAI style, :mod:`.openai_style`) instead when
 ``base_url`` ends in ``/v1``, when ``options.api`` is ``"openai"``, or ??automatically, once ??when ``/api/chat`` answers 404 without mentioning a
 model (a proxy in front of Ollama that only exposes ``/v1``).
 
-Messages are converted with :func:`ntu_easy_llm.agent.to_openai_messages` and
+Messages are converted with :func:`isd_easy_llm_apikey.agent.to_openai_messages` and
 then reshaped for the native API (images as base64 strings in ``images``,
 tool-call arguments as objects, tool results carry ``tool_name``).
 ``list_models`` reads ``/api/tags`` and ``/api/ps`` (which models are loaded);

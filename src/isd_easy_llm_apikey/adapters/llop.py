@@ -1,6 +1,6 @@
 """llmop adapter (``remote/api_key/llop``): a model shared through an llmop server, via the llmop SDK.
 
-Needs the optional extra ``ntu_easy_llm[llop]`` (the ``llmop.sdk`` package).
+Needs the optional extra ``isd_easy_llm_apikey[llop]`` (the ``llmop.sdk`` package).
 Importing this module does **not** import ``llmop``; the SDK is loaded the
 first time an adapter is built, so a machine without the extra is unaffected.
 
@@ -15,13 +15,13 @@ Profile::
   ``llmop client prepare`` (prints a public key for the provider) then
   ``llmop client add``; plain: ``llmop client add-plain``. The API key, signing
   key and pinned server keys all live in the SDK's own profile files — never
-  in the ntu_easy_llm config.
+  in the isd_easy_llm_apikey config.
 - ``model``: ``""`` / ``"any"`` lets the server pick (llmop serves one model per
   worker).
 - ``transport``: ``auto`` (the SDK profile decides), ``e2e`` or ``plain``.
 - ``timeout`` is passed as the SDK's overall ``deadline``.
 
-Errors: ``SdkError.kind_hint`` → :class:`~ntu_easy_llm.errors.ErrorKind`.
+Errors: ``SdkError.kind_hint`` → :class:`~isd_easy_llm_apikey.errors.ErrorKind`.
 ``link_changed`` is raised as ``LINK_CHANGED`` straight away (no retry, no
 link discovery): the user gets a new link from the provider and runs
 ``llmop client set-link``. ``trust`` stays ``TRUST`` — never a fallback trigger.
@@ -47,7 +47,7 @@ from .base import Capabilities, ModelInfo, ProbeResult
 
 __all__ = ["LlopAdapter", "from_profile", "kind_from_hint", "INSTALL_HINT"]
 
-INSTALL_HINT = "要先安裝 ntu_easy_llm[llop] / install ntu_easy_llm[llop] first"
+INSTALL_HINT = "要先安裝 isd_easy_llm_apikey[llop] / install isd_easy_llm_apikey[llop] first"
 
 #: SdkError.kind_hint → ErrorKind
 _HINT_KIND: dict[str, ErrorKind] = {

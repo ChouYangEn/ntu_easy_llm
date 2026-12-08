@@ -11,7 +11,7 @@
         claude  github_copilot  chatgpt
 
 Every leaf's ``path`` is exactly the ``source`` of a
-:class:`~ntu_easy_llm.profiles.Profile`. ``fields`` are what the connection
+:class:`~isd_easy_llm_apikey.profiles.Profile`. ``fields`` are what the connection
 step asks for, ``detail_fields`` the optional tuning step. ``available`` says
 whether an adapter for it is installed and usable *on this machine* (with the
 reason when not), so a UI can grey a choice out instead of hiding it.
@@ -133,7 +133,7 @@ _T: dict[str, dict[str, str]] = {
         "d.transport": "傳輸方式", "d.transport.help": "auto＝有簽章金鑰與釘選就加密，否則明文",
         "d.tools.help": "留空＝自動（看伺服器與模型）",
         "na.adapter": "這個版本還沒有這個來源的 adapter",
-        "na.extra": "要先安裝 ntu_easy_llm[{extra}]",
+        "na.extra": "要先安裝 isd_easy_llm_apikey[{extra}]",
         "na.none": "目前沒有可用的服務",
     },
     "en": {
@@ -163,7 +163,7 @@ _T: dict[str, dict[str, str]] = {
         "d.transport": "Transport", "d.transport.help": "auto = encrypted when a signing key and pin exist, else plain",
         "d.tools.help": "empty = automatic (depends on server and model)",
         "na.adapter": "no adapter for this source in this version",
-        "na.extra": "install ntu_easy_llm[{extra}] first",
+        "na.extra": "install isd_easy_llm_apikey[{extra}] first",
         "na.none": "nothing available yet",
     },
 }

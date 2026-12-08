@@ -6,12 +6,12 @@ import sys
 
 import pytest
 
-import ntu_easy_llm as L
-from ntu_easy_llm import agent
-from ntu_easy_llm.agent import ChatReply, LLMConnectionError, LLMError, LLMHTTPError, LLMResponseError, ToolCall
-from ntu_easy_llm.errors import (DEFAULT_TRIGGERS, ErrorKind, classify, describe_kind, kind_of, parse_retry_after,
+import isd_easy_llm_apikey as L
+from isd_easy_llm_apikey import agent
+from isd_easy_llm_apikey.agent import ChatReply, LLMConnectionError, LLMError, LLMHTTPError, LLMResponseError, ToolCall
+from isd_easy_llm_apikey.errors import (DEFAULT_TRIGGERS, ErrorKind, classify, describe_kind, kind_of, parse_retry_after,
                                  register_classifier)
-from ntu_easy_llm.types import ImagePart, Message, as_message, as_messages, normalize_finish
+from isd_easy_llm_apikey.types import ImagePart, Message, as_message, as_messages, normalize_finish
 
 PNG = b"\x89PNG\r\n\x1a\nfake-bytes"
 
@@ -21,22 +21,22 @@ PNG = b"\x89PNG\r\n\x1a\nfake-bytes"
 # --------------------------------------------------------------------------- #
 
 def test_new_modules_do_not_load_sdks():
-    code = ("import sys, ntu_easy_llm, ntu_easy_llm.types, ntu_easy_llm.errors, ntu_easy_llm.profiles, "
-            "ntu_easy_llm.conversation, ntu_easy_llm.catalog, ntu_easy_llm.adapters.base, "
-            "ntu_easy_llm.adapters.fake, ntu_easy_llm.waterfall\n"
-            "from ntu_easy_llm.catalog import catalog; catalog()\n"
+    code = ("import sys, isd_easy_llm_apikey, isd_easy_llm_apikey.types, isd_easy_llm_apikey.errors, isd_easy_llm_apikey.profiles, "
+            "isd_easy_llm_apikey.conversation, isd_easy_llm_apikey.catalog, isd_easy_llm_apikey.adapters.base, "
+            "isd_easy_llm_apikey.adapters.fake, isd_easy_llm_apikey.waterfall\n"
+            "from isd_easy_llm_apikey.catalog import catalog; catalog()\n"
             "print(sorted({'openai','anthropic','google.genai','llmop','yaml'} & set(sys.modules)))")
     out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
     assert out.stdout.strip() == "[]"
 
 
 def test_old_api_still_importable():
-    from ntu_easy_llm import LLMSession, ask  # noqa: F401
-    from ntu_easy_llm.agent import Tool, chat, probe  # noqa: F401
+    from isd_easy_llm_apikey import LLMSession, ask  # noqa: F401
+    from isd_easy_llm_apikey.agent import Tool, chat, probe  # noqa: F401
 
 
 def test_types_reexport_the_same_classes():
-    from ntu_easy_llm import types as T
+    from isd_easy_llm_apikey import types as T
     assert T.ChatReply is agent.ChatReply and T.ToolCall is agent.ToolCall
     assert T.Tool is agent.Tool and T.Usage is agent.Usage
 
@@ -50,7 +50,7 @@ def test_chat_reply_new_fields_have_defaults():
 def test_top_level_lazy_names():
     assert L.Message is Message
     assert L.ErrorKind is ErrorKind
-    from ntu_easy_llm.profiles import load
+    from isd_easy_llm_apikey.profiles import load
     assert L.load_profiles is load
 
 
@@ -235,7 +235,7 @@ def test_default_triggers_and_labels():
 
 
 def test_errors_module_reexports_lazily():
-    from ntu_easy_llm import errors
+    from isd_easy_llm_apikey import errors
     assert errors.LLMError is LLMError
-    from ntu_easy_llm.waterfall import FallbackRequired
+    from isd_easy_llm_apikey.waterfall import FallbackRequired
     assert errors.FallbackRequired is FallbackRequired

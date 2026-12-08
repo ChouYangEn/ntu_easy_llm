@@ -22,7 +22,7 @@ After the script runs out, ``default`` is used for every further call; with no
 so a test that calls more often than planned fails loudly).
 
 Every call is recorded in ``adapter.calls`` (messages already converted to
-:class:`~ntu_easy_llm.types.Message`).
+:class:`~isd_easy_llm_apikey.types.Message`).
 """
 from __future__ import annotations
 

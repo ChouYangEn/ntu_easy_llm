@@ -1,9 +1,9 @@
-"""``ntu_easy_llm chat --chain``: runs a waterfall chain from the profiles file (no network)."""
+"""``isd_easy_llm_apikey chat --chain``: runs a waterfall chain from the profiles file (no network)."""
 from __future__ import annotations
 
 import json
 
-from ntu_easy_llm import cli
+from isd_easy_llm_apikey import cli
 
 
 def _config(tmp_path, mode: str) -> str:

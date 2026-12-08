@@ -4,12 +4,12 @@ from __future__ import annotations
 import pytest
 
 from _fakehttp import FakeResponse, FakeTransport, anthropic_sse, block_network
-from ntu_easy_llm.adapters import get_adapter
-from ntu_easy_llm.adapters.anthropic import DEFAULT_MAX_TOKENS, AnthropicAdapter
-from ntu_easy_llm.agent import LLMHTTPError, Tool, ToolCall
-from ntu_easy_llm.errors import ErrorKind
-from ntu_easy_llm.profiles import Profile
-from ntu_easy_llm.types import ImagePart, Message
+from isd_easy_llm_apikey.adapters import get_adapter
+from isd_easy_llm_apikey.adapters.anthropic import DEFAULT_MAX_TOKENS, AnthropicAdapter
+from isd_easy_llm_apikey.agent import LLMHTTPError, Tool, ToolCall
+from isd_easy_llm_apikey.errors import ErrorKind
+from isd_easy_llm_apikey.profiles import Profile
+from isd_easy_llm_apikey.types import ImagePart, Message
 
 USER = [{"role": "user", "content": "hi"}]
 ENV = {"EXAMPLE_KEY": "example-secret-value"}

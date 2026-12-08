@@ -6,12 +6,12 @@ import json
 import pytest
 
 from _fakehttp import FakeResponse, FakeTransport, block_network, openai_body, sse
-from ntu_easy_llm.adapters import get_adapter
-from ntu_easy_llm.adapters.ollama import OllamaAdapter
-from ntu_easy_llm.agent import LLMHTTPError, Tool, ToolCall
-from ntu_easy_llm.errors import ConfigError, ErrorKind
-from ntu_easy_llm.profiles import Profile
-from ntu_easy_llm.types import ImagePart, Message
+from isd_easy_llm_apikey.adapters import get_adapter
+from isd_easy_llm_apikey.adapters.ollama import OllamaAdapter
+from isd_easy_llm_apikey.agent import LLMHTTPError, Tool, ToolCall
+from isd_easy_llm_apikey.errors import ConfigError, ErrorKind
+from isd_easy_llm_apikey.profiles import Profile
+from isd_easy_llm_apikey.types import ImagePart, Message
 
 USER = [{"role": "user", "content": "hi"}]
 TOOL = Tool("add", "add a number", {"type": "object", "properties": {"n": {"type": "number"}}})

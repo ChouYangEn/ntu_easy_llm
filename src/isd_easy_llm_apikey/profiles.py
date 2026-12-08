@@ -3,7 +3,7 @@
 A *profile* is one way to reach one model: which source (a path in the
 catalog tree, e.g. ``"remote/api_key/openai"``), which model, where, and *a
 reference to* the key. A *chain* is an ordered list of profiles with an
-optional waterfall policy (:mod:`ntu_easy_llm.waterfall`).
+optional waterfall policy (:mod:`isd_easy_llm_apikey.waterfall`).
 
 Secrets never live in the config
 --------------------------------
@@ -301,7 +301,7 @@ class ProfileSet:
         return get_adapter(self.get(name), http=http, environ=self.environ, resolve_secret=self.resolve_secret)
 
     def router(self, name: str | None = None, *, http: Any = None, **kw: Any) -> Any:
-        """A :class:`ntu_easy_llm.router.Router` for a chain or a single profile (``None`` → default).
+        """A :class:`isd_easy_llm_apikey.router.Router` for a chain or a single profile (``None`` → default).
 
         A single profile (or a chain without a waterfall) behaves exactly like
         its first member's adapter. Extra keywords (``on_event``, ``locale``…)
@@ -373,7 +373,7 @@ def _read_source(source: str | os.PathLike | Mapping) -> Mapping:
         try:
             import yaml  # type: ignore[import-untyped]
         except ImportError:
-            raise ConfigError("YAML configs need PyYAML: pip install 'ntu_easy_llm[yaml]'") from None
+            raise ConfigError("YAML configs need PyYAML: pip install PyYAML (the isd_easy_llm_apikey[yaml] extra)") from None
         try:
             data = yaml.safe_load(text)
         except yaml.YAMLError as e:

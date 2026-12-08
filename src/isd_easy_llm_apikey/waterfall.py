@@ -7,9 +7,9 @@ mediation list: the primary is used until it cannot serve, then the next one.
 
 **This module only defines the types and the config format.** The routing
 itself (the class that wraps several adapters and looks like one adapter to
-the caller) lives in :mod:`ntu_easy_llm.router`.
+the caller) lives in :mod:`isd_easy_llm_apikey.router`.
 
-Config (a ``chains`` entry in a profiles file, see :mod:`ntu_easy_llm.profiles`)::
+Config (a ``chains`` entry in a profiles file, see :mod:`isd_easy_llm_apikey.profiles`)::
 
     {"members": ["main", "backup"],
      "waterfall": {"mode": "auto",

@@ -5,7 +5,7 @@ Agent hosts need more: a multi-turn message list, tool definitions, the tool
 calls the model wants to make, and token usage.  This module gives one call
 shape for every provider::
 
-    from ntu_easy_llm.agent import chat, Tool
+    from isd_easy_llm_apikey.agent import chat, Tool
 
     reply = chat("openai", "gpt-4.1-mini",
                  [{"role": "user", "content": "Add 80 for coffee"}],
@@ -43,7 +43,7 @@ Design notes
 - Errors are typed (:class:`LLMHTTPError` carries ``status`` and ``body``) so a
   caller can turn them into its own user-facing language.
 - Nothing here touches ``.env``: the caller passes ``api_key`` explicitly
-  (use :class:`~ntu_easy_llm.KeyMaterial` or :func:`~ntu_easy_llm.load_api_key`
+  (use :class:`~isd_easy_llm_apikey.KeyMaterial` or :func:`~isd_easy_llm_apikey.load_api_key`
   to obtain one).
 """
 from __future__ import annotations
@@ -124,7 +124,7 @@ class ChatReply:
     raw: Any = None                 # the decoded JSON body, for anything not normalised here
     stop_reason: str = ""           # finish_reason (OpenAI-style) / stop_reason (Anthropic)
     # 0.6: normalised finish ("" | "stop" | "length" | "thinking" | "tool_calls", see
-    # ntu_easy_llm.types.normalize_finish) and non-fatal notes from the adapter.
+    # isd_easy_llm_apikey.types.normalize_finish) and non-fatal notes from the adapter.
     finish: str = ""
     warnings: list[str] = field(default_factory=list)
 
@@ -133,7 +133,7 @@ class LLMError(Exception):
     """Base class for every error raised by :func:`chat`.
 
     0.6 adds three attributes (class defaults, so old code that raises these
-    errors keeps working): ``kind`` (an :class:`~ntu_easy_llm.errors.ErrorKind`),
+    errors keeps working): ``kind`` (an :class:`~isd_easy_llm_apikey.errors.ErrorKind`),
     ``retry_after`` (seconds or ``None``) and ``profile_id`` (which configured
     profile failed; ``""`` when not known).
     """
@@ -232,7 +232,7 @@ def _get(m: Any, key: str, default: Any = None) -> Any:
 
 
 def _images(m: Any) -> list:
-    """``images`` of a message (0.6 :class:`~ntu_easy_llm.types.ImagePart` objects); ``[]`` when none."""
+    """``images`` of a message (0.6 :class:`~isd_easy_llm_apikey.types.ImagePart` objects); ``[]`` when none."""
     return list(_get(m, "images") or [])
 
 

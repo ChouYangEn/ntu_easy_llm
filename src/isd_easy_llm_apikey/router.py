@@ -7,15 +7,15 @@ errors (a 500, a bad request, a timeout…) are raised as they are.
 
 ::
 
-    from ntu_easy_llm import load_profiles
-    from ntu_easy_llm.router import Router, FallbackRequired
+    from isd_easy_llm_apikey import load_profiles
+    from isd_easy_llm_apikey.router import Router, FallbackRequired
 
     ps = load_profiles("llm.json")
     llm = ps.router("chat")                 # a chain id, or a single profile id
     r = llm.chat([{"role": "user", "content": "hi"}])
     print(r.text, r.profile_id, r.notice)   # notice: "已改用 backup（原因：額度用完）" after a switch
 
-Modes (:class:`~ntu_easy_llm.waterfall.WaterfallPolicy`):
+Modes (:class:`~isd_easy_llm_apikey.waterfall.WaterfallPolicy`):
 
 - ``off`` (default; also a chain without a ``waterfall`` key, or a single
   profile): only the first member is used, errors are raised unchanged — the
@@ -34,7 +34,7 @@ Rules that hold in every mode:
   ``Retry-After``, at most ``max_retry_wait_s``) before it counts as a trigger.
 - A member that hit a trigger cools down in memory (``Retry-After`` or
   ``cooldown_s``); later calls skip it while it cools. Nothing is persisted.
-- With a :class:`~ntu_easy_llm.conversation.ChatSession`, every member sees
+- With a :class:`~isd_easy_llm_apikey.conversation.ChatSession`, every member sees
   the same session; a switch is recorded with ``session.add_event`` and the
   reply is appended to the session.
 - The order of members is whatever the caller configured; this module has no
@@ -103,7 +103,7 @@ class Router:
     that cannot run on this machine only matters when it is reached.
 
     ``waterfall``: a :class:`WaterfallPolicy`, its JSON dict, or ``None``
-    (off). ``on_event`` is called for every :class:`~ntu_easy_llm.waterfall.Event`
+    (off). ``on_event`` is called for every :class:`~isd_easy_llm_apikey.waterfall.Event`
     (exceptions from it are ignored). ``sleep`` / ``clock`` are injectable for tests.
     """
 
@@ -191,7 +191,7 @@ class Router:
     def chat(self, messages: Any, tools: Any = None, *, max_tokens: int | None = None,
              temperature: float | None = None, stop: Sequence[str] = (), timeout: float | None = None,
              on_delta: Callable[[str], None] | None = None, window_tokens: int | None = None) -> ChatResult:
-        """Send ``messages`` (a list, or a :class:`~ntu_easy_llm.conversation.ChatSession`).
+        """Send ``messages`` (a list, or a :class:`~isd_easy_llm_apikey.conversation.ChatSession`).
 
         With a session, ``session.window(window_tokens)`` is sent and the reply is
         appended to it. Returns :class:`ChatResult`; raises the member's error

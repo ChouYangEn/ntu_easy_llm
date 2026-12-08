@@ -9,13 +9,13 @@ import types
 
 import pytest
 
-from ntu_easy_llm.adapters import FakeAdapter, adapter_status, get_adapter
-from ntu_easy_llm.agent import LLMError
-from ntu_easy_llm.catalog import find
-from ntu_easy_llm.errors import AdapterNotFound, ErrorKind
-from ntu_easy_llm.profiles import Profile
-from ntu_easy_llm.router import Router
-from ntu_easy_llm.types import ImagePart, Message
+from isd_easy_llm_apikey.adapters import FakeAdapter, adapter_status, get_adapter
+from isd_easy_llm_apikey.agent import LLMError
+from isd_easy_llm_apikey.catalog import find
+from isd_easy_llm_apikey.errors import AdapterNotFound, ErrorKind
+from isd_easy_llm_apikey.profiles import Profile
+from isd_easy_llm_apikey.router import Router
+from isd_easy_llm_apikey.types import ImagePart, Message
 
 
 class SdkError(Exception):
@@ -99,7 +99,7 @@ def llop_profile(pid="relay", **opts):
 
 
 def test_import_does_not_load_llmop():
-    code = ("import sys, ntu_easy_llm.adapters.llop, ntu_easy_llm.catalog as c; c.catalog(); "
+    code = ("import sys, isd_easy_llm_apikey.adapters.llop, isd_easy_llm_apikey.catalog as c; c.catalog(); "
             "assert 'llmop' not in sys.modules")
     subprocess.run([sys.executable, "-c", code], check=True)
 
@@ -108,11 +108,11 @@ def test_without_extra_check_says_install(monkeypatch):
     real = importlib.util.find_spec
     monkeypatch.setattr(importlib.util, "find_spec", lambda n, *a: None if n == "llmop" else real(n, *a))
     ok, reason = adapter_status("remote/api_key/llop")
-    assert not ok and "ntu_easy_llm[llop]" in reason
+    assert not ok and "isd_easy_llm_apikey[llop]" in reason
     with pytest.raises(AdapterNotFound) as ei:
         get_adapter(llop_profile())
-    assert "ntu_easy_llm[llop]" in str(ei.value)
-    assert "ntu_easy_llm[llop]" in find("remote/api_key/llop").unavailable_reason
+    assert "isd_easy_llm_apikey[llop]" in str(ei.value)
+    assert "isd_easy_llm_apikey[llop]" in find("remote/api_key/llop").unavailable_reason
 
 
 def test_with_sdk_source_is_available(fake_sdk):
@@ -300,7 +300,7 @@ def _real_sdk_errors():
 ])
 def test_contract_with_installed_sdk_errors(code, status, kind):
     """Whatever kind_hint the installed SDK computes for a server code, the adapter ends at the same kind."""
-    from ntu_easy_llm.adapters.llop import kind_from_hint
+    from isd_easy_llm_apikey.adapters.llop import kind_from_hint
     err = _real_sdk_errors().SdkError(code, "x", status=status, retry_after=5)
     assert kind_from_hint(err.kind_hint, code=err.code, status=err.status, message=err.message) is kind
 
@@ -309,7 +309,7 @@ def test_library_never_calls_removed_sdk_functions():
     """llmop v0.4 removed accounts: enroll / revoke / rotate_signing_key only raise. Nothing here may call them."""
     import pathlib
     import re
-    root = pathlib.Path(__file__).resolve().parents[1] / "src" / "ntu_easy_llm"
+    root = pathlib.Path(__file__).resolve().parents[1] / "src" / "isd_easy_llm_apikey"
     bad = re.compile(r"\b(enroll|revoke|rotate_signing_key)\s*\(")
     hits = [f"{p.name}:{i}" for p in root.rglob("*.py")
             for i, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1) if bad.search(line)]

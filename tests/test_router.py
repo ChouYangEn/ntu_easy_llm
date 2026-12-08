@@ -1,4 +1,4 @@
-"""ntu_easy_llm.router: waterfall routing over FakeAdapters (no network)."""
+"""isd_easy_llm_apikey.router: waterfall routing over FakeAdapters (no network)."""
 from __future__ import annotations
 
 import subprocess
@@ -6,14 +6,14 @@ import sys
 
 import pytest
 
-from ntu_easy_llm import load_profiles
-from ntu_easy_llm.adapters import Adapter, Capabilities, FakeAdapter
-from ntu_easy_llm.agent import LLMError
-from ntu_easy_llm.conversation import ChatSession
-from ntu_easy_llm.errors import ConfigError, ErrorKind
-from ntu_easy_llm.profiles import Profile
-from ntu_easy_llm.router import LLM, FallbackRequired, Router, WaterfallExhausted
-from ntu_easy_llm.waterfall import Retrying, Skipped, Switched
+from isd_easy_llm_apikey import load_profiles
+from isd_easy_llm_apikey.adapters import Adapter, Capabilities, FakeAdapter
+from isd_easy_llm_apikey.agent import LLMError
+from isd_easy_llm_apikey.conversation import ChatSession
+from isd_easy_llm_apikey.errors import ConfigError, ErrorKind
+from isd_easy_llm_apikey.profiles import Profile
+from isd_easy_llm_apikey.router import LLM, FallbackRequired, Router, WaterfallExhausted
+from isd_easy_llm_apikey.waterfall import Retrying, Skipped, Switched
 
 Q = ErrorKind.QUOTA_EXHAUSTED
 R = ErrorKind.RATE_LIMITED
@@ -260,7 +260,7 @@ def test_router_rejects_bad_members():
 
 
 def test_import_router_loads_no_sdk():
-    code = ("import sys, ntu_easy_llm, ntu_easy_llm.router; "
+    code = ("import sys, isd_easy_llm_apikey, isd_easy_llm_apikey.router; "
             "bad = {'openai','anthropic','google.genai','llmop','claude_subscription',"
             "'github_copilot_login','chatgpt_login'} & set(sys.modules); assert not bad, bad")
     subprocess.run([sys.executable, "-c", code], check=True)

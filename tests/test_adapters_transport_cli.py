@@ -16,12 +16,12 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import pytest
 
 from _fakehttp import block_network
-from ntu_easy_llm import cli
-from ntu_easy_llm.adapters import get_adapter
-from ntu_easy_llm.adapters._http import UrllibTransport, is_local_url
-from ntu_easy_llm.agent import LLMHTTPError
-from ntu_easy_llm.errors import ErrorKind
-from ntu_easy_llm.profiles import Profile
+from isd_easy_llm_apikey import cli
+from isd_easy_llm_apikey.adapters import get_adapter
+from isd_easy_llm_apikey.adapters._http import UrllibTransport, is_local_url
+from isd_easy_llm_apikey.agent import LLMHTTPError
+from isd_easy_llm_apikey.errors import ErrorKind
+from isd_easy_llm_apikey.profiles import Profile
 
 
 class _Server:
@@ -200,7 +200,7 @@ def config(server, tmp_path):
 
 
 def test_cli_version_and_catalog(capsys):
-    assert cli.main(["--version"]) == 0 and capsys.readouterr().out.strip().startswith("0.6")
+    assert cli.main(["--version"]) == 0 and capsys.readouterr().out.strip().startswith("0.7")
     assert cli.main(["catalog", "--locale", "en"]) == 0
     out = capsys.readouterr().out
     assert "remote/api_key/openai" in out and "[available]" in out
@@ -251,17 +251,17 @@ def test_cli_failures_and_exit_codes(config, tmp_path, capsys):
 def test_cli_catalog_runs_offline_in_a_fresh_process():
     # The child writes UTF-8 (some availability notes are bilingual); read it as UTF-8 whatever the console code page is.
     env = dict(os.environ, PYTHONIOENCODING="utf-8")
-    out = subprocess.run([sys.executable, "-m", "ntu_easy_llm.cli", "catalog", "--locale", "en"],
+    out = subprocess.run([sys.executable, "-m", "isd_easy_llm_apikey.cli", "catalog", "--locale", "en"],
                          capture_output=True, text=True, encoding="utf-8", env=env, timeout=60)
     assert out.returncode == 0 and "local/ollama" in out.stdout
 
 
 def test_importing_the_adapters_loads_no_sdk():
-    code = ("import sys, ntu_easy_llm, ntu_easy_llm.adapters\n"
-            "import ntu_easy_llm.adapters.openai_style, ntu_easy_llm.adapters.anthropic, "
-            "ntu_easy_llm.adapters.ollama, ntu_easy_llm.adapters.classifiers, ntu_easy_llm.cli\n"
-            "from ntu_easy_llm.catalog import catalog; catalog()\n"
-            "from ntu_easy_llm.errors import classify; classify('openai', status=429)\n"
+    code = ("import sys, isd_easy_llm_apikey, isd_easy_llm_apikey.adapters\n"
+            "import isd_easy_llm_apikey.adapters.openai_style, isd_easy_llm_apikey.adapters.anthropic, "
+            "isd_easy_llm_apikey.adapters.ollama, isd_easy_llm_apikey.adapters.classifiers, isd_easy_llm_apikey.cli\n"
+            "from isd_easy_llm_apikey.catalog import catalog; catalog()\n"
+            "from isd_easy_llm_apikey.errors import classify; classify('openai', status=429)\n"
             "print(sorted({'openai','anthropic','google.genai','llmop'} & set(sys.modules)))")
     out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True, timeout=60)
     assert out.stdout.strip() == "[]"

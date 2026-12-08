@@ -7,15 +7,15 @@ import json
 import pytest
 
 from _fakehttp import FakeResponse, FakeTransport, block_network, openai_body, sse
-from ntu_easy_llm.adapters import Adapter, get_adapter
-from ntu_easy_llm.adapters._http import UrllibTransport
-from ntu_easy_llm.adapters.openai_style import (GeminiAdapter, LlamaCppAdapter, LMStudioAdapter,
+from isd_easy_llm_apikey.adapters import Adapter, get_adapter
+from isd_easy_llm_apikey.adapters._http import UrllibTransport
+from isd_easy_llm_apikey.adapters.openai_style import (GeminiAdapter, LlamaCppAdapter, LMStudioAdapter,
                                                 LocalOpenAICompatibleAdapter, OpenAIAdapter,
                                                 OpenAICompatibleAdapter, VLLMAdapter)
-from ntu_easy_llm.agent import LLMConnectionError, LLMError, LLMHTTPError, LLMResponseError, Tool, ToolCall
-from ntu_easy_llm.errors import ConfigError, ErrorKind
-from ntu_easy_llm.profiles import Profile, load
-from ntu_easy_llm.types import ImagePart, Message
+from isd_easy_llm_apikey.agent import LLMConnectionError, LLMError, LLMHTTPError, LLMResponseError, Tool, ToolCall
+from isd_easy_llm_apikey.errors import ConfigError, ErrorKind
+from isd_easy_llm_apikey.profiles import Profile, load
+from isd_easy_llm_apikey.types import ImagePart, Message
 
 USER = [{"role": "user", "content": "hi"}]
 ENV = {"EXAMPLE_KEY": "example-secret-value"}

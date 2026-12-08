@@ -1,5 +1,5 @@
-from src.ntu_easy_llm import load_api_key
-from src.ntu_easy_llm import GeminiAdapter, ChatGPTAdapter, AnthropicAdapter
+from src.isd_easy_llm_apikey import load_api_key
+from src.isd_easy_llm_apikey import GeminiAdapter, ChatGPTAdapter, AnthropicAdapter
 
 if __name__ == "__main__":
     prompt = "How are you?"

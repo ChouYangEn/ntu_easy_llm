@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from ntu_easy_llm.adapters.subscription import EXTRAS, PACKAGES
+from isd_easy_llm_apikey.adapters.subscription import EXTRAS, PACKAGES
 
 PYPROJECT = Path(__file__).resolve().parents[1] / "pyproject.toml"
 

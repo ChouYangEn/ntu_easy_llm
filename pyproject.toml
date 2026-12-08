@@ -3,7 +3,7 @@ requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "ntu-easy-llm"
+name = "isd-easy-llm-apikey"
 dynamic = ["version"]
 description = "Cross-LLM wrapper for ChatGPT, Gemini, Anthropic with API, model listing, and adapter support"
 readme = "README.md"
@@ -24,14 +24,14 @@ dependencies = [
 package-dir = {"" = "src"}
 
 [tool.setuptools.dynamic]
-version = {attr = "ntu_easy_llm._version.__version__"}
+version = {attr = "isd_easy_llm_apikey._version.__version__"}
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
 # Ship the PEP 561 marker so downstream type checkers use our type hints.
-ntu_easy_llm = ["py.typed"]
+isd_easy_llm_apikey = ["py.typed"]
 
 [tool.pytest.ini_options]
 # Only collect the real pytest suite; smoke_test.py and the code*.py demos
@@ -40,13 +40,13 @@ testpaths = ["tests"]
 python_files = ["test_*.py"]
 
 [project.optional-dependencies]
-# 安裝方式 pip install ntu-easy-llm[dev]
+# 安裝方式 pip install -e ".[dev]"（從原始碼）
 dev = [
     "pytest>=7.0",
     "black>=24.0",
     "PyYAML>=6.0",
 ]
-# YAML profile files for ntu_easy_llm.profiles.load (JSON and dicts need nothing extra)
+# YAML profile files for isd_easy_llm_apikey.profiles.load (JSON and dicts need nothing extra)
 yaml = [
     "PyYAML>=6.0",
 ]
@@ -76,5 +76,6 @@ subscriptions = [
 ]
 
 [project.scripts]
-# 搭配 cli 指令使用 顯示版本
-ntu_easy_llm = "ntu_easy_llm.cli:main"
+# 搭配 cli 指令使用 顯示版本；ntu_easy_llm 是改名前的舊指令名，保留相容
+isd_easy_llm_apikey = "isd_easy_llm_apikey.cli:main"
+ntu_easy_llm = "isd_easy_llm_apikey.cli:main"
