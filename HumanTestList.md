@@ -20,5 +20,6 @@ HTTP adapter（2026-11-23 加入）只用假的伺服器測過。下面每一項
 - [ ] 2026-11-23 · 備援路由接真的來源 · 設一條 `mode: auto` 的 chain（第一個成員故意用失效的金鑰環境變數，第二個用能通的來源）→ `ps.router("<chain>").chat(...)` · 回覆來自第二個成員，`notice` 寫「已改用 …（原因：金鑰失效）」
 - [ ] 2026-11-23 · 新手教學能照著走完 · 找一台新電腦，照 docs/TUTORIAL.md 從頭走一遍（至少本地 LM Studio 與一種遠端來源；有 llmop 的話用 `[llop]` 裝到的 0.4.0a3 SDK 連 0.4 伺服器）· 每一步「會看到什麼」都對得上；範本整份複製就能用；對不上的記下實際畫面（遮掉金鑰）交回改教學
 - [ ] 2026-12-02 · 新手只拿 .whl 照 docs/GETTING_STARTED.md 走完 · 找一個沒碰過這個套件的人、一台乾淨的電腦（Windows 與 macOS／Linux 各一次更好），只給他 Releases 頁的連結，請他照 GETTING_STARTED 第 1–6 節：下載 `.whl` → 建 venv → `pip install` 檔案（再試一次加 `[yaml]`）→ `ntu_easy_llm -V`、`catalog` → 第 6 節的 `local/fake` 範例（命令列與 `hello.py`）；有金鑰的話再做第 7 節；最後照第 11 節移除 · 每一步的指令照抄就能跑、畫面跟文件寫的一樣；第 6 節不需要金鑰也不連網就印出回答；卡住或看不懂的地方記下來（遮掉金鑰）交回改文件
+- [ ] 2026-12-18 · Anthropic 提示快取（`options.prompt_cache: true`）· 真金鑰、同一個 profile，系統提示＋工具說明合計超過那個模型的最低快取長度（1024～4096 tokens，依模型），連續送兩次只有最後一句不同的對話 · 第一次 `usage.cache_write_tokens` > 0、第二次 `usage.cache_read_tokens` > 0；把 `prompt_cache` 拿掉時兩個欄位都是 0
 
 ## 測過了

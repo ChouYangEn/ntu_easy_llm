@@ -230,3 +230,25 @@ def test_default_session_uses_urllib(monkeypatch):
                  base_url="https://gw.example/v1", timeout=7)
     assert reply.text == "hey" and seen["url"] == "https://gw.example/v1/chat/completions"
     assert seen["body"]["messages"][0]["content"] == "嗨" and seen["timeout"] == 7 and seen["auth"] == "Bearer k"
+
+
+def test_anthropic_prompt_cache_on_the_old_entry_point():
+    s = Session(Resp({"content": [{"type": "text", "text": "ok"}], "stop_reason": "end_turn",
+                      "usage": {"input_tokens": 5, "output_tokens": 1, "cache_read_input_tokens": 900}}))
+    reply = chat("anthropic", "claude-x", HISTORY[:2], api_key="k", session=s, prompt_cache=True)
+    body = s.sent[0]["json"]
+    assert body["system"] == [{"type": "text", "text": "sys", "cache_control": {"type": "ephemeral"}}]
+    assert body["cache_control"] == {"type": "ephemeral"}
+    assert reply.usage.cache_read_tokens == 900 and reply.usage.input_tokens == 5
+    plain = Session(Resp({"content": [], "stop_reason": "end_turn", "usage": {}}))
+    chat("anthropic", "claude-x", HISTORY[:2], api_key="k", session=plain)
+    assert plain.sent[0]["json"]["system"] == "sys" and "cache_control" not in plain.sent[0]["json"]
+
+
+def test_openai_cached_tokens_are_reported():
+    s = Session(Resp({"choices": [{"message": {"content": "hi"}, "finish_reason": "stop"}],
+                      "usage": {"prompt_tokens": 2000, "completion_tokens": 3,
+                                "prompt_tokens_details": {"cached_tokens": 1536}}}))
+    reply = chat("openai", "m", [{"role": "user", "content": "hi"}], session=s, prompt_cache=True)
+    assert reply.usage.input_tokens == 2000 and reply.usage.cache_read_tokens == 1536
+    assert "cache_control" not in s.sent[0]["json"]                    # OpenAI caches long prefixes by itself
