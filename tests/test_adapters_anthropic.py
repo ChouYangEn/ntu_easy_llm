@@ -143,3 +143,54 @@ def test_models_and_probe():
     assert t.sent[0]["headers"]["x-api-key"] == "example-secret-value"
     assert a.probe().ok and t.posts() == []
     assert a.probe(send=True).ok and len(t.posts()) == 1
+
+
+# -- prompt caching (opt-in options.prompt_cache) ---------------------------------------------
+
+
+def test_prompt_cache_off_by_default_keeps_the_old_body():
+    t = FakeTransport(("POST", "/v1/messages", reply([{"type": "text", "text": "ok"}])))
+    make(t).chat([{"role": "system", "content": "be brief"}, *USER])
+    body = t.sent[0]["json"]
+    assert body["system"] == "be brief" and "cache_control" not in body
+
+
+def test_prompt_cache_marks_system_and_the_conversation_tail():
+    t = FakeTransport(("POST", "/v1/messages", reply([{"type": "text", "text": "ok"}])))
+    make(t, prompt_cache=True).chat([{"role": "system", "content": "be brief"}, *USER], tools=[TOOL])
+    body = t.sent[0]["json"]
+    assert body["system"] == [{"type": "text", "text": "be brief", "cache_control": {"type": "ephemeral"}}]
+    assert body["cache_control"] == {"type": "ephemeral"}            # automatic breakpoint for the growing tail
+    assert body["tools"][0]["name"] == "add"                         # tools render before system: cached with it
+
+
+def test_prompt_cache_one_hour_and_off_values():
+    t1 = FakeTransport(("POST", "/v1/messages", reply([{"type": "text", "text": "ok"}])))
+    t2 = FakeTransport(("POST", "/v1/messages", reply([{"type": "text", "text": "ok"}])))
+    make(t1, prompt_cache="1h").chat([{"role": "system", "content": "s"}, *USER])
+    make(t2, prompt_cache="off").chat([{"role": "system", "content": "s"}, *USER])
+    first, second = t1.sent[0]["json"], t2.sent[0]["json"]
+    assert first["system"][0]["cache_control"] == {"type": "ephemeral", "ttl": "1h"}
+    assert first["cache_control"] == {"type": "ephemeral", "ttl": "1h"}
+    assert second["system"] == "s" and "cache_control" not in second
+
+
+def test_cache_usage_is_reported_plain_and_streamed():
+    plain = FakeResponse(200, {"type": "message", "role": "assistant", "content": [{"type": "text", "text": "ok"}],
+                               "stop_reason": "end_turn",
+                               "usage": {"input_tokens": 12, "output_tokens": 3, "cache_read_input_tokens": 3000,
+                                         "cache_creation_input_tokens": 40}})
+    events = anthropic_sse(
+        {"type": "message_start", "message": {"usage": {"input_tokens": 9, "output_tokens": 1,
+                                                        "cache_read_input_tokens": 2500,
+                                                        "cache_creation_input_tokens": 7}}},
+        {"type": "content_block_start", "index": 0, "content_block": {"type": "text", "text": "hi"}},
+        {"type": "message_delta", "delta": {"stop_reason": "end_turn"}, "usage": {"output_tokens": 2}},
+        {"type": "message_stop"})
+    r = make(FakeTransport(("POST", "/v1/messages", plain)), prompt_cache=True).chat(USER)
+    assert (r.usage.input_tokens, r.usage.cache_read_tokens, r.usage.cache_write_tokens) == (12, 3000, 40)
+    assert r.usage.as_dict()["cache_read_tokens"] == 3000
+    streamed = FakeTransport(("POST", "/v1/messages", FakeResponse(200, lines=events)))
+    s = make(streamed, prompt_cache=True).chat(USER, on_delta=lambda _t: None)
+    assert (s.usage.input_tokens, s.usage.output_tokens, s.usage.cache_read_tokens, s.usage.cache_write_tokens) == \
+        (9, 2, 2500, 7)

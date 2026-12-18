@@ -111,9 +111,54 @@ class ToolCall:
 class Usage:
     input_tokens: int = 0
     output_tokens: int = 0
+    # Prompt caching (Anthropic ``cache_read_input_tokens`` / ``cache_creation_input_tokens``,
+    # OpenAI-style ``prompt_tokens_details.cached_tokens``). 0 when the provider reports none.
+    # Anthropic's ``input_tokens`` does NOT include either; OpenAI's ``prompt_tokens`` includes
+    # ``cached_tokens`` (it is a subset).
+    cache_read_tokens: int = 0
+    cache_write_tokens: int = 0
 
     def as_dict(self) -> dict:
-        return {"input_tokens": self.input_tokens, "output_tokens": self.output_tokens}
+        out = {"input_tokens": self.input_tokens, "output_tokens": self.output_tokens}
+        if self.cache_read_tokens or self.cache_write_tokens:
+            out["cache_read_tokens"] = self.cache_read_tokens
+            out["cache_write_tokens"] = self.cache_write_tokens
+        return out
+
+
+def _int(value: Any) -> int:
+    try:
+        return int(value or 0)
+    except (TypeError, ValueError):
+        return 0
+
+
+def anthropic_usage(u: Any) -> Usage:
+    """A Messages API ``usage`` object → :class:`Usage` (cache fields included)."""
+    u = u if isinstance(u, Mapping) else {}
+    return Usage(_int(u.get("input_tokens")), _int(u.get("output_tokens")),
+                 _int(u.get("cache_read_input_tokens")), _int(u.get("cache_creation_input_tokens")))
+
+
+def openai_usage(u: Any) -> Usage:
+    """A Chat Completions ``usage`` object → :class:`Usage` (``cached_tokens`` when reported)."""
+    u = u if isinstance(u, Mapping) else {}
+    details = u.get("prompt_tokens_details")
+    cached = _int(details.get("cached_tokens")) if isinstance(details, Mapping) else 0
+    return Usage(_int(u.get("prompt_tokens")), _int(u.get("completion_tokens")), cached, 0)
+
+
+def cache_mark(ttl: str | None = None) -> dict:
+    """An Anthropic ``cache_control`` value (``ttl`` ``"1h"``; anything else = the default 5 minutes)."""
+    mark: dict = {"type": "ephemeral"}
+    if ttl == "1h":
+        mark["ttl"] = "1h"
+    return mark
+
+
+def cached_system(system: str, ttl: str | None = None) -> list[dict]:
+    """Top-level ``system`` as one text block with a cache breakpoint (Anthropic prompt caching)."""
+    return [{"type": "text", "text": system, "cache_control": cache_mark(ttl)}]
 
 
 @dataclass
@@ -405,25 +450,29 @@ def _openai_reply(provider: str, data: Any) -> ChatReply:
         fn = c.get("function") or {}
         calls.append(ToolCall(id=c.get("id") or f"call_{i}", name=fn.get("name", ""),
                               arguments=_parse_args(fn.get("arguments"))))
-    usage = data.get("usage") or {}
+    usage = openai_usage(data.get("usage"))
     content = msg.get("content")
     if isinstance(content, list):          # some gateways return content parts
         content = "".join(p.get("text", "") for p in content if isinstance(p, dict))
     return ChatReply(text=content or "", tool_calls=calls,
-                     usage=Usage(int(usage.get("prompt_tokens") or 0), int(usage.get("completion_tokens") or 0)),
-                     raw=data, stop_reason=str(choice.get("finish_reason") or ""))
+                     usage=usage, raw=data, stop_reason=str(choice.get("finish_reason") or ""))
 
 
 def _chat_anthropic(model: str, messages, tools, *, api_key: str, base_url: str, max_tokens: int | None,
-                    temperature: float | None, timeout: float, session, extra_headers, extra_body) -> ChatReply:
+                    temperature: float | None, timeout: float, session, extra_headers, extra_body,
+                    prompt_cache: bool | str = False) -> ChatReply:
     system, wire = to_anthropic_messages(messages)
     body: dict = {"model": model, "max_tokens": int(max_tokens or 1024), "messages": wire}
+    from .adapters.anthropic import cache_ttl
+    ttl = cache_ttl(prompt_cache)
     if system:
-        body["system"] = system
+        body["system"] = cached_system(system, ttl) if ttl is not None else system
     if temperature is not None:
         body["temperature"] = temperature
     if tools:
         body["tools"] = _anthropic_tools(tools)
+    if ttl is not None:
+        body["cache_control"] = cache_mark(ttl)
     body.update(extra_body or {})
     headers = {"x-api-key": api_key, "anthropic-version": ANTHROPIC_VERSION, "content-type": "application/json"}
     headers.update(extra_headers or {})
@@ -440,9 +489,7 @@ def _anthropic_reply(data: Any) -> ChatReply:
                  for b in blocks if b.get("type") == "tool_use"]
     except (KeyError, TypeError, AttributeError) as e:
         raise LLMResponseError("anthropic reply is not in Messages API format") from e
-    usage = data.get("usage") or {}
-    return ChatReply(text=text, tool_calls=calls,
-                     usage=Usage(int(usage.get("input_tokens") or 0), int(usage.get("output_tokens") or 0)),
+    return ChatReply(text=text, tool_calls=calls, usage=anthropic_usage(data.get("usage")),
                      raw=data, stop_reason=str(data.get("stop_reason") or ""))
 
 
@@ -464,6 +511,7 @@ def chat(
     session: Any = None,
     extra_headers: Mapping[str, str] | None = None,
     extra_body: Mapping[str, Any] | None = None,
+    prompt_cache: bool | str = False,
 ) -> ChatReply:
     """Send a multi-turn conversation (optionally with tools) and return a :class:`ChatReply`.
 
@@ -490,6 +538,11 @@ def chat(
         requests-style object with ``post``; defaults to a stdlib urllib session.
     extra_headers / extra_body:
         Merged into the request as-is (gateway-specific fields).
+    prompt_cache:
+        ``anthropic`` only (ignored elsewhere): ``True`` / ``"5m"`` / ``"1h"`` adds a cache
+        breakpoint on ``system`` plus top-level automatic caching. OpenAI caches long
+        prefixes automatically, nothing to send. Cache reads / writes come back in
+        ``reply.usage.cache_read_tokens`` / ``cache_write_tokens``.
 
     Raises
     ------
@@ -509,7 +562,7 @@ def chat(
               timeout=timeout, session=session or _UrllibSession(), extra_headers=extra_headers,
               extra_body=extra_body)
     if p == "anthropic":
-        return _chat_anthropic(model, messages, tool_list, **kw)
+        return _chat_anthropic(model, messages, tool_list, prompt_cache=prompt_cache, **kw)
     return _chat_openai_style(p, model, messages, tool_list, **kw)
 
 

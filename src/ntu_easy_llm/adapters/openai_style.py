@@ -29,8 +29,8 @@ from __future__ import annotations
 import json
 from typing import Any, Callable, Iterator
 
-from ..agent import (DEFAULT_BASE_URLS, ChatReply, LLMHTTPError, LLMResponseError, Tool, ToolCall, Usage,
-                     _openai_reply, _openai_tools, _parse_args, to_openai_messages)
+from ..agent import (DEFAULT_BASE_URLS, ChatReply, LLMHTTPError, LLMResponseError, Tool, ToolCall,
+                     _openai_reply, _openai_tools, _parse_args, openai_usage, to_openai_messages)
 from ..catalog import _LOCAL_URLS
 from ..types import Message
 from ._http import HttpAdapter, _lines, iter_sse, model_kind
@@ -165,7 +165,7 @@ class OpenAIStyleAdapter(HttpAdapter):
         tool_calls = [ToolCall(id=c["id"] or f"call_{i}", name=c["name"], arguments=_parse_args(c["arguments"]))
                       for i, c in sorted(calls.items())]
         return ChatReply(text="".join(text), tool_calls=tool_calls,
-                         usage=Usage(int(usage.get("prompt_tokens") or 0), int(usage.get("completion_tokens") or 0)),
+                         usage=openai_usage(usage),
                          raw={"stream": True, "chunks": chunks, "last": last}, stop_reason=finish)
 
     def _stream_error(self, chunk: dict, *, tools_sent: bool) -> None:

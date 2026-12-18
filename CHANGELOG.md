@@ -9,6 +9,10 @@ GitHub：<https://github.com/ChouYangEn/ntu_easy_llm> · 下載（Releases）：
 
 ## [Unreleased]
 
+### Added
+- **Anthropic prompt caching (opt-in)**: profile option `prompt_cache` (`true`/`"5m"` or `"1h"`) on `remote/api_key/anthropic`, and the keyword `prompt_cache=` on `agent.chat(...)`. It sends `system` as one text block with a cache breakpoint (tools render before system, so tools + system are cached together) plus the top-level automatic `cache_control` for the growing conversation. Off by default (some Anthropic-compatible proxies reject the field); nothing changes for callers that do not ask for it.
+- **Cache usage**: `Usage.cache_read_tokens` / `Usage.cache_write_tokens` (default 0). Anthropic fills both from `cache_read_input_tokens` / `cache_creation_input_tokens` (plain and streamed replies; Anthropic's `input_tokens` excludes them); OpenAI-style replies fill `cache_read_tokens` from `prompt_tokens_details.cached_tokens` (a subset of `prompt_tokens`). `Usage.as_dict()` only adds the two keys when one is non-zero.
+
 ### Changed
 - **GitHub account renamed**: every repo URL, `gh -R` example and release-wheel URL in `pyproject.toml` (extras `llop`, `claude-login`, `copilot`, `chatgpt`, `subscriptions`), README, docs and tests now use the new account name `ChouYangEn`. The old name only works through GitHub's redirect, which stops working if someone registers it. The pinned versions are unchanged (`[llop]` still pins llmop 0.4.0a3). `tests/test_github_owner.py` keeps the old name out of tracked files.
 - Docs and the catalog's labels and help text now call the local-model relay project **llmop** (was "LLOP"). Identifiers are unchanged for compatibility: the source id `remote/api_key/llop`, the extra `llop`, the `llop_profile` field and the adapter module `adapters/llop.py`.

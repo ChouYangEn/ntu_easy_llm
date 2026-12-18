@@ -6,20 +6,46 @@ blocks; consecutive tool results are merged into one user turn). ``stop``
 maps to ``stop_sequences``. ``max_tokens`` is required by the API: when
 neither the call nor ``options.max_tokens`` gives one, 4096 is sent.
 ``on_delta`` streams with server-sent events. No SDK is imported.
+
+Prompt caching (opt-in, ``options.prompt_cache``): ``true`` (or ``"5m"``) /
+``"1h"`` sends the top-level ``system`` as one text block with a cache
+breakpoint (tools render before system, so tools + system are cached together
+and survive changes later in ``messages``) plus the top-level automatic
+``cache_control`` for the growing conversation tail. Off by default: some
+Anthropic-compatible proxies reject the field. Cache reads / writes come back
+in ``Usage.cache_read_tokens`` / ``Usage.cache_write_tokens`` (Anthropic's
+``input_tokens`` excludes both).
 """
 from __future__ import annotations
 
 import json
 from typing import Any, Callable
 
-from ..agent import (ANTHROPIC_VERSION, DEFAULT_BASE_URLS, ChatReply, LLMResponseError, ToolCall, Usage,
-                     _anthropic_reply, _anthropic_tools, _parse_args, to_anthropic_messages)
+from ..agent import (ANTHROPIC_VERSION, DEFAULT_BASE_URLS, ChatReply, LLMResponseError, ToolCall,
+                     _anthropic_reply, _anthropic_tools, _parse_args, anthropic_usage, cache_mark, cached_system,
+                     to_anthropic_messages)
 from ._http import HttpAdapter, _lines, iter_sse, model_kind
 from .base import Capabilities, ModelInfo
 
-__all__ = ["AnthropicAdapter", "DEFAULT_MAX_TOKENS"]
+__all__ = ["AnthropicAdapter", "DEFAULT_MAX_TOKENS", "cache_ttl"]
 
 DEFAULT_MAX_TOKENS = 4096
+
+
+def cache_ttl(value: Any) -> str | None:
+    """``options.prompt_cache`` → ``None`` (off), ``""`` (default 5-minute TTL) or ``"1h"``."""
+    if value is None or value is False:
+        return None
+    if value is True:
+        return ""
+    text = str(value).strip().lower()
+    if text in ("", "off", "false", "0", "no"):
+        return None
+    if text in ("on", "true", "1", "yes", "5m"):
+        return ""
+    if text == "1h":
+        return "1h"
+    return None
 
 
 class AnthropicAdapter(HttpAdapter):
@@ -38,14 +64,17 @@ class AnthropicAdapter(HttpAdapter):
         system, wire = to_anthropic_messages(msgs)
         body: dict[str, Any] = {"model": self._model(), "max_tokens": int(max_tokens or DEFAULT_MAX_TOKENS),
                                 "messages": wire}
+        ttl = cache_ttl(self.profile.option("prompt_cache"))
         if system:
-            body["system"] = system
+            body["system"] = cached_system(system, ttl) if ttl is not None else system
         if temperature is not None:
             body["temperature"] = temperature
         if stop:
             body["stop_sequences"] = list(stop)
         if tools:
             body["tools"] = _anthropic_tools(tools)
+        if ttl is not None:
+            body["cache_control"] = cache_mark(ttl)
         stream = on_delta is not None
         if stream:
             body["stream"] = True
@@ -70,7 +99,8 @@ class AnthropicAdapter(HttpAdapter):
         text: list[str] = []
         blocks: dict[int, dict[str, Any]] = {}
         stop_reason = ""
-        usage = {"input_tokens": 0, "output_tokens": 0}
+        usage = {"input_tokens": 0, "output_tokens": 0, "cache_read_input_tokens": 0,
+                 "cache_creation_input_tokens": 0}
         events = 0
         raw_lines: list[str] = []
 
@@ -93,8 +123,8 @@ class AnthropicAdapter(HttpAdapter):
                 self._raise_http(500, json.dumps(ev, ensure_ascii=False), None, tools_sent=tools_sent)
             elif etype == "message_start":
                 u = (ev.get("message") or {}).get("usage") or {}
-                usage["input_tokens"] = int(u.get("input_tokens") or 0)
-                usage["output_tokens"] = int(u.get("output_tokens") or 0)
+                for key in usage:
+                    usage[key] = int(u.get(key) or 0)
             elif etype == "content_block_start":
                 block = dict(ev.get("content_block") or {})
                 block.setdefault("partial_json", "")
@@ -137,7 +167,7 @@ class AnthropicAdapter(HttpAdapter):
                 args = _parse_args(b["partial_json"]) if b.get("partial_json") else dict(b.get("input") or {})
                 calls.append(ToolCall(id=str(b.get("id") or ""), name=str(b.get("name") or ""), arguments=args))
         return ChatReply(text="".join(text), tool_calls=calls,
-                         usage=Usage(usage["input_tokens"], usage["output_tokens"]),
+                         usage=anthropic_usage(usage),
                          raw={"stream": True, "events": events}, stop_reason=stop_reason)
 
     def _list(self, *, timeout: float) -> list[ModelInfo]:

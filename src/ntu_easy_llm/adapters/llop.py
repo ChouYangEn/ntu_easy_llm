@@ -38,8 +38,8 @@ import threading
 import time
 from typing import Any, Callable
 
-from ..agent import (ChatReply, LLMConnectionError, LLMError, LLMHTTPError, LLMResponseError, ToolCall, Usage,
-                     _parse_args, _tool, to_openai_messages)
+from ..agent import (ChatReply, LLMConnectionError, LLMError, LLMHTTPError, LLMResponseError, ToolCall,
+                     _parse_args, _tool, openai_usage, to_openai_messages)
 from ..errors import ConfigError, ErrorKind, classify
 from ..profiles import Profile
 from ..types import as_messages, normalize_finish
@@ -137,7 +137,7 @@ def _reply(data: Any) -> ChatReply:
     usage = data.get("usage") or {}
     raw_finish = str(choice.get("finish_reason") or "")
     return ChatReply(text=content or "", tool_calls=calls,
-                     usage=Usage(int(usage.get("prompt_tokens") or 0), int(usage.get("completion_tokens") or 0)),
+                     usage=openai_usage(usage),
                      raw=data, stop_reason=raw_finish,
                      finish=normalize_finish(raw_finish, text=content or "", has_tool_calls=bool(calls)))
 
